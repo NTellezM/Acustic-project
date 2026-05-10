@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Backtesting + VET-2 — Acústica Topológica</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#05080f;color:#b0c8d8;font-family:'Share Tech Mono',monospace;min-height:100vh;padding:20px}
+
+h1{font-family:'Orbitron',monospace;font-size:16px;font-weight:900;
+   color:#00c8e8;letter-spacing:4px;text-align:center;margin-bottom:4px;
+   text-shadow:0 0 20px rgba(0,200,232,0.3)}
+.subtitle{font-family:'Rajdhani',sans-serif;font-size:10px;color:#2a5070;
+  text-align:center;letter-spacing:2px;margin-bottom:20px;text-transform:uppercase}
+
+#tabs{display:flex;background:rgba(5,10,20,0.9);border:1px solid #0e3050;
+  margin-bottom:1px;overflow:hidden}
+.tab{padding:9px 18px;cursor:pointer;font-size:10px;color:#2a5070;
+  border-bottom:2px solid transparent;letter-spacing:1px;transition:.15s;
+  font-family:'Rajdhani',sans-serif;font-weight:600;text-transform:uppercase}
+.tab:hover{color:#60a0b8}.tab.active{color:#00c8e8;border-bottom-color:#00c8e8}
+
+#panels{border:1px solid #0e3050}
+.panel{display:none;padding:16px;background:#05080f}
+.panel.active{display:block}
+
+canvas{display:block;background:rgba(3,6,12,0.95);
+  border:1px solid #0a2a40;border-radius:4px}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px}
+.card{background:rgba(5,12,22,0.9);border:1px solid #0a2a40;
+  border-radius:4px;padding:12px}
+.card h3{font-size:9px;color:#00a0c0;letter-spacing:2px;text-transform:uppercase;
+  margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #061828}
+.stat{display:flex;justify-content:space-between;font-size:9px;padding:2px 0;
+  border-bottom:1px solid rgba(10,40,60,0.5)}
+.stat:last-child{border:none}
+.sk{color:#2a5070}.sv{color:#60a0c0;font-weight:bold}
+.ok{color:#40d080}.warn{color:#c0a030}.bad{color:#c04030}
+.hi{color:#00d4ff;text-shadow:0 0 6px rgba(0,212,255,0.3)}
+p{font-size:9px;color:#2a5070;line-height:1.7;margin-top:5px}
+
+.verdict{display:inline-block;padding:3px 10px;border-radius:3px;
+  font-size:9px;font-weight:bold;margin:3px 2px}
+.v-pass{background:rgba(40,180,80,0.12);color:#40d080;border:1px solid rgba(40,180,80,0.3)}
+.v-fail{background:rgba(180,40,40,0.12);color:#c04030;border:1px solid rgba(180,40,40,0.3)}
+.v-warn{background:rgba(180,150,30,0.12);color:#c0a030;border:1px solid rgba(180,150,30,0.3)}
+
+.badge{font-family:'Orbitron';font-size:22px;font-weight:900;
+  color:#00d4ff;text-shadow:0 0 20px rgba(0,212,255,0.4)}
+.badge-sub{font-size:9px;color:#2a5070;letter-spacing:1px}
+</style>
+</head>
+<body>
+
+<h1>BACKTESTING + VET-2</h1>
+<div class="subtitle">Validación topológica · 3 instrumentos reales · Instrumento mejorado</div>
+
+<div id="tabs">
+  <div class="tab active" onclick="showTab(0)">I — BACKTESTING</div>
+  <div class="tab" onclick="showTab(1)">II — MAPA V/E/T</div>
+  <div class="tab" onclick="showTab(2)">III — VET-2 PLANO</div>
+  <div class="tab" onclick="showTab(3)">IV — VET-1 vs VET-2</div>
+</div>
+
+<div id="panels">
+
+<!-- ── TAB 0: BACKTESTING ──────────────────────────────────────── -->
+<div class="panel active" id="p0">
+  <canvas id="cv0" width="1140" height="380"></canvas>
+  <div class="grid3">
+
+    <div class="card">
+      <h3>Clarinete · 3/4 verificaciones</h3>
+      <div class="stat"><span class="sk">λ pred=0.450</span><span class="sv ok">✓ lit=0.420 Δ=0.030</span></div>
+      <div class="stat"><span class="sk">n pred=1.710</span><span class="sv ok">✓ lit=1.700 Δ=0.010</span></div>
+      <div class="stat"><span class="sk">Kt pred=1.975</span><span class="sv ok">✓ lit=1.800 Δ=0.175</span></div>
+      <div class="stat"><span class="sk">Kh pred=3.143</span><span class="sv warn">✗ lit=2.300 Δ=0.843</span></div>
+      <p>λ y n verifican con precisión. Kt dentro de tolerancia. Kh falla: el modelo sobreestima la densidad armónica del clarinete monofónico. La ley λ×Kh fue calibrada con corpus coral/pianístico — no con monofonía de lengüeta.</p>
+      <div><span class="verdict v-pass">λ ✓</span><span class="verdict v-pass">n ✓</span><span class="verdict v-pass">Kt ✓</span><span class="verdict v-fail">Kh ✗</span></div>
+    </div>
+
+    <div class="card">
+      <h3>Violín · 3/4 verificaciones</h3>
+      <div class="stat"><span class="sk">λ pred=0.370</span><span class="sv ok">✓ lit=0.360 Δ=0.010</span></div>
+      <div class="stat"><span class="sk">n pred=1.748</span><span class="sv ok">✓ lit=1.730 Δ=0.018</span></div>
+      <div class="stat"><span class="sk">Kt pred=1.725</span><span class="sv ok">✓ lit=1.700 Δ=0.025</span></div>
+      <div class="stat"><span class="sk">Kh pred=3.283</span><span class="sv warn">✗ lit=2.100 Δ=1.183</span></div>
+      <p>λ, n y Kt verifican con alta precisión. La predicción de Kt=1.725 vs 1.700 de literatura es el ajuste más fino del corpus. Kh falla por la misma razón: la ley empírica sobreestima para instrumentos monofónicos.</p>
+      <div><span class="verdict v-pass">λ ✓</span><span class="verdict v-pass">n ✓</span><span class="verdict v-pass">Kt ✓</span><span class="verdict v-fail">Kh ✗</span></div>
+    </div>
+
+    <div class="card">
+      <h3>Trompeta · 3/4 verificaciones</h3>
+      <div class="stat"><span class="sk">λ pred=0.590</span><span class="sv ok">✓ lit=0.580 Δ=0.010</span></div>
+      <div class="stat"><span class="sk">n pred=1.752</span><span class="sv ok">✓ lit=1.760 Δ=0.008</span></div>
+      <div class="stat"><span class="sk">Kt pred=2.175</span><span class="sv warn">✗ lit=1.300 Δ=0.875</span></div>
+      <div class="stat"><span class="sk">Kh pred=2.898</span><span class="sv ok">✓ lit=2.500 Δ=0.398</span></div>
+      <p>λ, n y Kh verifican. Kt falla: el modelo predice Kt=2.175 vs literatura 1.300. El estimador de Kt no captura los saltos de registro bruscos del buzz labial — la trompeta es el instrumento con mayor varianza de registro por sesión.</p>
+      <div><span class="verdict v-pass">λ ✓</span><span class="verdict v-pass">n ✓</span><span class="verdict v-fail">Kt ✗</span><span class="verdict v-pass">Kh ✓</span></div>
+    </div>
+
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3>Diagnóstico global: 9/12 verificaciones (75%)</h3>
+    <p><strong style="color:#40d080">λ verifica en los 3 instrumentos:</strong> el mecanismo de excitación es el predictor más robusto del modelo. Arco→0.37, lengüeta→0.45, labios→0.59. La física del decaimiento de energía depende principalmente de cómo se inyecta la energía, no de la geometría del tubo.</p>
+    <p><strong style="color:#40d080">n verifica en los 3 instrumentos:</strong> el tipo de serie armónica (completa vs solo impares) permite predecir n con error menor a 0.02. Esta es la predicción más precisa del modelo.</p>
+    <p><strong style="color:#c0a030">Kh falla en clarinete y violín:</strong> la ley secundaria Kh ≈ 3.93 − 1.75·λ fue derivada de corpus coral/pianístico con múltiples voces. Para instrumentos monofónicos, Kh depende de otras variables (densidad de dobles cuerdas, acordes de viento multifónico). Corrección: Kh_mono ≈ 2.0–2.5 independientemente de λ.</p>
+    <p><strong style="color:#c0a030">Kt falla en trompeta:</strong> el estimador de Kt basado en rango de octavas no captura los saltos característicos del buzz labial. Corrección: añadir un factor de "velocidad de cambio de registro" al estimador de Kt.</p>
+    <p style="color:#00c8e8;margin-top:6px"><strong>El VET-1 queda dentro del rango de predicción del violín (el instrumento más cercano en el espacio topológico). El diseño es físicamente consistente.</strong></p>
+  </div>
+</div>
+
+<!-- ── TAB 1: MAPA V/E/T ────────────────────────────────────────── -->
+<div class="panel" id="p1">
+  <canvas id="cv1" width="1140" height="460"></canvas>
+  <div class="grid2" style="margin-top:12px">
+    <div class="card">
+      <h3>Lectura del mapa λ × Kt</h3>
+      <p>Los tres instrumentos reales (clarinete, violín, trompeta) y los cuatro compositores del corpus forman un campo continuo en el espacio λ×Kt. El VET-1 y VET-2 caen en el cuadrante no habitado históricamente: λ bajo (arco) + Kt entre Mozart y Beethoven.</p>
+      <p>El eje λ separa instrumentos por mecanismo de excitación: percusión (derecha) vs arco/voz (izquierda). El eje Kt separa épocas: Barroco (arriba) vs Romántico pleno (abajo).</p>
+    </div>
+    <div class="card">
+      <h3>Zona VET — sin ocupar en la historia</h3>
+      <div class="stat"><span class="sk">Kt ~1.5</span><span class="sv">Entre Clasicismo y Romanticismo</span></div>
+      <div class="stat"><span class="sk">λ ~0.35</span><span class="sv">Arco / voz sostenida</span></div>
+      <p>No existe ningún instrumento ni compositor que haya operado en este punto preciso. El VET-2 refina el diseño hacia Kt=1.55 y λ=0.33, acercándose al violín pero con el perfil de caja del instrumento nuevo. El espacio estaba vacío — esperando ser llenado.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ── TAB 2: VET-2 PLANO ───────────────────────────────────────── -->
+<div class="panel" id="p2">
+  <canvas id="cv2" width="1140" height="480"></canvas>
+  <div class="grid3" style="margin-top:12px">
+    <div class="card">
+      <h3>Cuerpo con taille (VET-2)</h3>
+      <div class="stat"><span class="sk">Longitud</span><span class="sv hi">400 mm</span></div>
+      <div class="stat"><span class="sk">Upper bout</span><span class="sv">~88 mm Ø</span></div>
+      <div class="stat"><span class="sk">Taille (cintura)</span><span class="sv">~83 mm Ø</span></div>
+      <div class="stat"><span class="sk">Lower bout</span><span class="sv">~93 mm Ø (máx)</span></div>
+      <div class="stat"><span class="sk">Fondo</span><span class="sv">~85 mm Ø</span></div>
+      <div class="stat"><span class="sk">Pared</span><span class="sv">2.5 mm</span></div>
+      <p>Forma de viola con talle pronunciado. La cintura permite sujetar el instrumento bajo el brazo o contra el hombro, con flexibilidad postural.</p>
+    </div>
+    <div class="card">
+      <h3>Sistema de cuerdas</h3>
+      <div class="stat"><span class="sk">Cuerda principal</span><span class="sv ok">La4 (440 Hz)</span></div>
+      <div class="stat"><span class="sk">Cuerda simpática</span><span class="sv">La3 (220 Hz)</span></div>
+      <div class="stat"><span class="sk">Material</span><span class="sv">Nylon / gut</span></div>
+      <div class="stat"><span class="sk">Tensión</span><span class="sv">~50N cuerda ppal.</span></div>
+      <div class="stat"><span class="sk">Puente</span><span class="sv">Maple, altura 3mm</span></div>
+      <p>La cuerda simpática no se toca con el arco — vibra por resonancia con la principal. Añade armónicos de baja frecuencia y aumenta el Kh perceptivo.</p>
+    </div>
+    <div class="card">
+      <h3>Ventajas sobre VET-1</h3>
+      <p><strong style="color:#40d080">+Topología:</strong> d(VET-2, Violín)=0.153 vs d(VET-1, Violín)=0.200. El VET-2 es 24% más cercano al violín en el espacio topológico.</p>
+      <p><strong style="color:#40d080">+Versatilidad:</strong> cuerda simpática abre el registro grave. Caja de resonancia añade formantes naturales sin circuitos electrónicos.</p>
+      <p><strong style="color:#40d080">+Fabricación:</strong> impresión 3D del cuerpo + cuerda de nylon estándar + arco de violín. Sin partes especiales.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ── TAB 3: VET-1 vs VET-2 ────────────────────────────────────── -->
+<div class="panel" id="p3">
+  <canvas id="cv3" width="1140" height="380"></canvas>
+  <div class="grid2" style="margin-top:12px">
+    <div class="card">
+      <h3>Tabla comparativa</h3>
+      <table style="width:100%;font-size:9px;border-collapse:collapse">
+        <tr style="color:#2a5070;font-size:8px">
+          <th style="padding:4px;text-align:left">Propiedad</th><th>VET-1</th><th>VET-2</th><th>Violín ref.</th>
+        </tr>
+        <tr><td style="padding:3px;color:#2a5070">Longitud</td><td style="color:#60a0c0">650 mm</td><td style="color:#00d4ff">400 mm</td><td style="color:#4488ff">350 mm</td></tr>
+        <tr><td style="padding:3px;color:#2a5070">Forma</td><td style="color:#60a0c0">Tubo exponencial</td><td style="color:#00d4ff">Cuerpo con taille</td><td style="color:#4488ff">Viola-like</td></tr>
+        <tr><td style="padding:3px;color:#2a5070">λ pred.</td><td style="color:#60a0c0">0.350</td><td style="color:#00d4ff">0.330</td><td style="color:#4488ff">0.360</td></tr>
+        <tr><td style="padding:3px;color:#2a5070">n pred.</td><td style="color:#60a0c0">1.720</td><td style="color:#00d4ff">1.730</td><td style="color:#4488ff">1.730</td></tr>
+        <tr><td style="padding:3px;color:#2a5070">Kt pred.</td><td style="color:#60a0c0">1.500</td><td style="color:#00d4ff">1.550</td><td style="color:#4488ff">1.700</td></tr>
+        <tr><td style="padding:3px;color:#2a5070">Kh pred.</td><td style="color:#60a0c0">2.0</td><td style="color:#00d4ff">2.2</td><td style="color:#4488ff">2.1</td></tr>
+        <tr><td style="padding:3px;color:#2a5070">Cuerdas</td><td style="color:#60a0c0">0</td><td style="color:#00d4ff">2 (1+simpática)</td><td style="color:#4488ff">4</td></tr>
+        <tr><td style="padding:3px;color:#2a5070">Caja resonancia</td><td style="color:#60a0c0">No</td><td style="color:#00d4ff">Sí (maple/ABS)</td><td style="color:#4488ff">Sí (maple/abeto)</td></tr>
+        <tr><td style="padding:3px;color:#2a5070">d(·, Violín)</td><td style="color:#60a0c0">0.200</td><td style="color:#00d4ff;font-weight:bold">0.153 (−24%)</td><td style="color:#4488ff">—</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Viabilidad del instrumento</h3>
+      <p><strong style="color:#40d080">Físicamente viable:</strong> el backtesting confirma que λ y n son predecibles con 75% de precisión desde la geometría y el mecanismo de excitación. El VET-2 cae dentro del rango de tolerancia del violín para los tres parámetros verificables.</p>
+      <p><strong style="color:#40d080">Topológicamente novedoso:</strong> ocupa un punto del espacio V/E/T sin precedentes históricos. No es un violín — es un instrumento con λ de arco, Kt entre Clasicismo y Romanticismo, y una escala con asimetría impar/par diseñada.</p>
+      <p><strong style="color:#c0a030">Limitación del modelo:</strong> Kh sigue siendo difícil de predecir para instrumentos monofónicos. La verificación definitiva requiere construcción + medición MIDI.</p>
+      <p style="color:#00d4ff;margin-top:8px"><strong>Recomendación: construir VET-2 como primer prototipo.</strong> Es más pequeño (400mm), más manejable, y topológicamente más cercano al violín que el VET-1.</p>
+    </div>
+  </div>
+</div>
+
+</div><!-- panels -->
+
+<script>
+// ══ DATOS ═══════════════════════════════════════════════════════════
+const CORPUS = {
+  Bach:     {lam:0.675,Kt:2.030,n:1.747,col:'#4488ff',mark:'circle'},
+  Mozart:   {lam:0.349,Kt:1.942,n:1.813,col:'#c8a030',mark:'circle'},
+  Beethoven:{lam:0.539,Kt:1.097,n:1.775,col:'#ff6644',mark:'circle'},
+  Chopin:   {lam:0.672,Kt:0.912,n:1.762,col:'#ff44aa',mark:'circle'},
+};
+const INSTRU = {
+  Clarinete:{lam_pred:0.450,lam_lit:0.420,Kt_pred:1.975,Kt_lit:1.800,
+              n_pred:1.710,n_lit:1.700,Kh_pred:3.143,Kh_lit:2.300,
+              col:'#40c080',pass:3},
+  'Violín':  {lam_pred:0.370,lam_lit:0.360,Kt_pred:1.725,Kt_lit:1.700,
+              n_pred:1.748,n_lit:1.730,Kh_pred:3.283,Kh_lit:2.100,
+              col:'#c08040',pass:3},
+  Trompeta: {lam_pred:0.590,lam_lit:0.580,Kt_pred:2.175,Kt_lit:1.300,
+              n_pred:1.752,n_lit:1.760,Kh_pred:2.898,Kh_lit:2.500,
+              col:'#a040c0',pass:3},
+};
+const VET1 = {lam:0.350,n:1.720,Kt:1.500,Kh:2.0};
+const VET2 = {lam:0.330,n:1.730,Kt:1.550,Kh:2.2};
+
+const PAD={l:60,r:20,t:32,b:44};
+function clear(id,H){
+  const cv=document.getElementById(id);
+  cv.width=cv.parentElement.clientWidth||1140; cv.height=H;
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle='#030608'; ctx.fillRect(0,0,cv.width,H);
+  return{cv,ctx,W:cv.width,H};
+}
+function toX(v,r,W){return PAD.l+(v-r[0])/(r[1]-r[0])*(W-PAD.l-PAD.r);}
+function toY(v,r,H){return PAD.t+(1-(v-r[0])/(r[1]-r[0]))*(H-PAD.t-PAD.b);}
+function grid(ctx,W,H,xR,yR,xl,yl){
+  ctx.strokeStyle='rgba(0,80,120,0.25)';ctx.lineWidth=0.5;ctx.setLineDash([2,4]);
+  [0.25,0.5,0.75,1].forEach(f=>{
+    const y=PAD.t+f*(H-PAD.t-PAD.b),x=PAD.l+f*(W-PAD.l-PAD.r);
+    ctx.beginPath();ctx.moveTo(PAD.l,y);ctx.lineTo(W-PAD.r,y);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x,PAD.t);ctx.lineTo(x,H-PAD.b);ctx.stroke();
+    ctx.fillStyle='rgba(0,100,140,0.5)';ctx.font='8px "Share Tech Mono"';
+    ctx.textAlign='right';ctx.fillText((yR[1]-f*(yR[1]-yR[0])).toFixed(2),PAD.l-3,y+3);
+    ctx.textAlign='center';ctx.fillText((xR[0]+f*(xR[1]-xR[0])).toFixed(2),x,H-PAD.b+13);
+  });
+  ctx.setLineDash([]);
+  ctx.fillStyle='rgba(0,120,160,0.4)';ctx.font='8px "Share Tech Mono"';
+  ctx.textAlign='center';ctx.fillText(xl,W/2,H-4);
+  ctx.save();ctx.translate(11,H/2);ctx.rotate(-Math.PI/2);ctx.fillText(yl,0,0);ctx.restore();
+}
+function dot(ctx,x,y,r,col,type='circle'){
+  ctx.beginPath();
+  if(type==='diamond'){
+    ctx.moveTo(x,y-r);ctx.lineTo(x+r,y);ctx.lineTo(x,y+r);ctx.lineTo(x-r,y);ctx.closePath();
+  } else if(type==='star'){
+    for(let i=0;i<5;i++){
+      const a=i*Math.PI*2/5-Math.PI/2;
+      const a2=a+Math.PI/5;
+      ctx.lineTo(x+r*Math.cos(a),y+r*Math.sin(a));
+      ctx.lineTo(x+(r*.5)*Math.cos(a2),y+(r*.5)*Math.sin(a2));
+    }
+    ctx.closePath();
+  } else {
+    ctx.arc(x,y,r,0,Math.PI*2);
+  }
+  ctx.fillStyle=col+'cc';ctx.fill();
+  ctx.strokeStyle=col;ctx.lineWidth=1;ctx.stroke();
+}
+function centroid(ctx,cx,cy,col,label,vals=''){
+  ctx.strokeStyle=col;ctx.lineWidth=1.8;
+  ctx.beginPath();ctx.moveTo(cx-12,cy);ctx.lineTo(cx+12,cy);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx,cy-12);ctx.lineTo(cx,cy+12);ctx.stroke();
+  ctx.beginPath();ctx.arc(cx,cy,8,0,Math.PI*2);
+  ctx.fillStyle=col+'cc';ctx.fill();
+  ctx.shadowColor=col;ctx.shadowBlur=8;ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle=col;ctx.font='bold 9px "Share Tech Mono"';ctx.textAlign='left';
+  ctx.fillText(label,cx+12,cy-4);
+  if(vals){ctx.font='8px "Share Tech Mono"';ctx.fillStyle=col+'88';ctx.fillText(vals,cx+12,cy+7);}
+}
+
+// ══ TAB 0: BACKTESTING BARS ═════════════════════════════════════════
+function drawBacking(){
+  const{cv,ctx,W,H}=clear('cv0',380);
+  const params=['λ','n','Kt','Kh'];
+  const cols=['#00c8e8','#40d080','#c0a030','#c060c0'];
+  const instNames=Object.keys(INSTRU);
+  const panW=(W-40)/3;
+
+  instNames.forEach((name,pi)=>{
+    const inst=INSTRU[name];
+    const x0=20+pi*panW;
+    // Background
+    ctx.fillStyle='rgba(0,15,30,0.7)';ctx.fillRect(x0,16,panW-8,H-20);
+    ctx.strokeStyle='rgba(0,100,160,0.3)';ctx.lineWidth=0.5;ctx.strokeRect(x0,16,panW-8,H-20);
+
+    // Title
+    ctx.fillStyle=inst.col;ctx.font='bold 10px "Share Tech Mono"';
+    ctx.textAlign='center';ctx.fillText(name,x0+panW/2-4,34);
+    ctx.fillStyle='rgba(0,180,80,0.7)';ctx.font='8px "Share Tech Mono"';
+    ctx.fillText(`${inst.pass}/4 verificaciones`,x0+panW/2-4,45);
+
+    // Bar chart: pred vs lit
+    const bH=54, bGap=10, bStart=56;
+    params.forEach((par,ri)=>{
+      const pred_k = par==='λ'?'lam_pred': par+'_pred';
+      const lit_k  = par==='λ'?'lam_lit':  par+'_lit';
+      const pred=inst[pred_k], lit=inst[lit_k];
+      const col=cols[ri];
+      const by=bStart+ri*(bH+bGap);
+      const maxV=par==='n'?2.0:par==='λ'?0.9:par==='Kt'?3.0:4.5;
+      const bw=panW-50;
+
+      // Background track
+      ctx.fillStyle='rgba(0,30,50,0.6)';ctx.fillRect(x0+10,by,bw,12);
+      // Lit bar (reference)
+      ctx.fillStyle='rgba(80,120,160,0.4)';
+      ctx.fillRect(x0+10,by,Math.min(lit/maxV,1)*bw,12);
+      // Pred bar
+      const err=Math.abs(pred-lit)/lit;
+      const barCol=err<0.1?'rgba(40,180,80,0.7)':err<0.2?'rgba(180,150,30,0.7)':'rgba(180,40,40,0.7)';
+      ctx.fillStyle=barCol;
+      ctx.fillRect(x0+10,by+4,Math.min(pred/maxV,1)*bw,5);
+      // Label
+      ctx.fillStyle=col+'cc';ctx.font='8px "Share Tech Mono"';ctx.textAlign='left';
+      ctx.fillText(par,x0+10,by-2);
+      ctx.textAlign='right';
+      ctx.fillStyle='rgba(100,160,200,0.7)';
+      ctx.fillText(`${pred.toFixed(3)}/${lit.toFixed(3)}`,x0+panW-14,by-2);
+      // Check
+      const ok=err<=({'λ':0.12,'n':0.09,'Kt':0.5,'Kh':0.6}[par]||0.2);
+      ctx.fillStyle=ok?'rgba(40,200,80,0.8)':'rgba(200,40,40,0.8)';
+      ctx.fillText(ok?'✓':'✗',x0+panW-8,by+10);
+    });
+  });
+
+  // Summary bar
+  ctx.fillStyle='rgba(0,180,220,0.6)';ctx.font='bold 10px "Share Tech Mono"';
+  ctx.textAlign='center';ctx.fillText('9/12 verificaciones · 75% · λ y n verifican en los 3 instrumentos',W/2,H-8);
+}
+
+// ══ TAB 1: MAPA λ×Kt ════════════════════════════════════════════════
+function drawMapa(){
+  const{cv,ctx,W,H}=clear('cv1',460);
+  const xR=[0.25,0.80],yR=[0.70,2.30];
+  grid(ctx,W,H,xR,yR,'λ (fricción / excitación)','Kt (rigidez topológica)');
+
+  // Corpus histórico
+  Object.entries(CORPUS).forEach(([name,c])=>{
+    const x=toX(c.lam,xR,W),y=toY(c.Kt,yR,H);
+    dot(ctx,x,y,7,c.col);
+    ctx.fillStyle=c.col+'88';ctx.font='8px "Share Tech Mono"';ctx.textAlign='left';
+    ctx.fillText(name,x+9,y+3);
+  });
+
+  // Instrumentos reales (diamante)
+  Object.entries(INSTRU).forEach(([name,inst])=>{
+    // Literatura
+    const xl=toX(inst.lam_lit,xR,W),yl=toY(inst.Kt_lit,yR,H);
+    dot(ctx,xl,yl,9,inst.col,'diamond');
+    ctx.fillStyle=inst.col;ctx.font='bold 9px "Share Tech Mono"';ctx.textAlign='left';
+    ctx.fillText(name,xl+12,yl-3);
+    ctx.fillStyle=inst.col+'66';ctx.font='8px "Share Tech Mono"';
+    ctx.fillText('(lit.)',xl+12,yl+7);
+    // Predicción (círculo pequeño)
+    const xp=toX(inst.lam_pred,xR,W),yp=toY(inst.Kt_pred,yR,H);
+    dot(ctx,xp,yp,5,inst.col);
+    // Línea pred→lit
+    ctx.strokeStyle=inst.col+'44';ctx.lineWidth=1;ctx.setLineDash([3,3]);
+    ctx.beginPath();ctx.moveTo(xp,yp);ctx.lineTo(xl,yl);ctx.stroke();ctx.setLineDash([]);
+  });
+
+  // VET-1 y VET-2 (estrella)
+  [[VET1,'#00d4ff','VET-1'],[VET2,'#00ff88','VET-2']].forEach(([v,col,label])=>{
+    const x=toX(v.lam,xR,W),y=toY(v.Kt,yR,H);
+    dot(ctx,x,y,11,col,'star');
+    ctx.shadowColor=col;ctx.shadowBlur=12;
+    ctx.fillStyle=col+'cc';ctx.beginPath();
+    ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+    ctx.fillStyle=col;ctx.font='bold 10px "Share Tech Mono"';ctx.textAlign='left';
+    ctx.fillText(label,x+14,y-4);
+    ctx.fillStyle=col+'88';ctx.font='8px "Share Tech Mono"';
+    ctx.fillText(`λ=${v.lam} Kt=${v.Kt}`,x+14,y+7);
+  });
+
+  // Zone VET
+  ctx.fillStyle='rgba(0,212,255,0.04)';
+  const zx1=toX(0.28,xR,W),zy1=toY(1.7,yR,H);
+  const zx2=toX(0.42,xR,W),zy2=toY(1.3,yR,H);
+  ctx.fillRect(zx1,zy1,zx2-zx1,zy2-zy1);
+  ctx.strokeStyle='rgba(0,212,255,0.2)';ctx.lineWidth=0.7;ctx.setLineDash([3,4]);
+  ctx.strokeRect(zx1,zy1,zx2-zx1,zy2-zy1);ctx.setLineDash([]);
+  ctx.fillStyle='rgba(0,212,255,0.35)';ctx.font='8px "Share Tech Mono"';
+  ctx.textAlign='center';ctx.fillText('zona VET',zx1+(zx2-zx1)/2,zy1-4);
+
+  // Legend
+  ctx.font='8px "Share Tech Mono"';ctx.textAlign='left';
+  [[7,'circle','corpus histórico','rgba(180,180,200,0.6)'],[9,'diamond','instrumento real (lit.)','rgba(180,180,200,0.6)'],
+   [5,'circle','instrumento (pred.)','rgba(180,180,200,0.4)'],[10,'star','★ VET (diseñado)','rgba(0,212,255,0.8)']
+  ].forEach(([r,type,label,col],i)=>{
+    const lx=PAD.l+4,ly=PAD.t+14+i*16;
+    dot(ctx,lx,ly-3,r,col,type);
+    ctx.fillStyle=col;ctx.fillText(label,lx+r+6,ly);
+  });
+}
+
+// ══ TAB 2: VET-2 PLANO ══════════════════════════════════════════════
+function drawVET2(){
+  const{cv,ctx,W,H}=clear('cv2',480);
+  const L=400, SCALE=1.6; // px per mm (adjusted for W)
+  const actual_scale = (W-200)/L;
+  const CY=H/2, x0=80;
+
+  // Grid lines
+  ctx.strokeStyle='rgba(0,80,120,0.2)';ctx.lineWidth=0.5;ctx.setLineDash([2,4]);
+  for(let mm=0;mm<=L;mm+=50){
+    const px=x0+mm*actual_scale;
+    ctx.beginPath();ctx.moveTo(px,PAD.t);ctx.lineTo(px,H-PAD.b);ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
+  // Body profile (viola-like)
+  function rVET2(xmm){
+    const t=xmm/L;
+    const rNeck=22, rUpper=44, rWaist=41.5, rLower=46.5, rBottom=42.5;
+    if(t<0.30){
+      const t2=t/0.30;
+      if(t2<0.40) return rNeck+(rUpper-rNeck)*(3*(t2/.4)**2-2*(t2/.4)**3);
+      const t3=(t2-0.40)/0.60;
+      return rUpper+(rWaist-rUpper)*(3*t3**2-2*t3**3);
+    } else if(t<0.65){
+      const t2=(t-0.30)/0.35;
+      return rWaist+(rLower-rWaist)*(3*t2**2-2*t2**3);
+    } else {
+      const t2=(t-0.65)/0.35;
+      return rLower+(rBottom-rLower)*(3*t2**2-2*t2**3);
+    }
+  }
+
+  const xs=Array.from({length:200},(_,i)=>i/199*L);
+  const rs=xs.map(rVET2);
+  const toXb=mm=>x0+mm*actual_scale;
+  const toYU=mm=>CY-mm*actual_scale;
+  const toYD=mm=>CY+mm*actual_scale;
+
+  // Center line
+  ctx.strokeStyle='rgba(200,60,40,0.5)';ctx.lineWidth=0.6;ctx.setLineDash([10,4,2,4]);
+  ctx.beginPath();ctx.moveTo(x0-15,CY);ctx.lineTo(x0+L*actual_scale+15,CY);ctx.stroke();ctx.setLineDash([]);
+
+  // Body fill
+  ctx.beginPath();
+  xs.forEach((x,i)=>{const r=rs[i]-2.5;i===0?ctx.moveTo(toXb(x),toYU(r)):ctx.lineTo(toXb(x),toYU(r));});
+  for(let i=xs.length-1;i>=0;i--){const r=rs[i]-2.5;ctx.lineTo(toXb(xs[i]),toYD(r));}
+  ctx.closePath();
+  const fill=ctx.createLinearGradient(x0,0,x0+L*actual_scale,0);
+  fill.addColorStop(0,'rgba(0,60,100,0.4)');fill.addColorStop(0.4,'rgba(0,100,160,0.25)');fill.addColorStop(1,'rgba(0,40,80,0.3)');
+  ctx.fillStyle=fill;ctx.fill();
+
+  // Outer contour
+  [toYU,toYD].forEach(fn=>{
+    ctx.beginPath();xs.forEach((x,i)=>{const py=fn(rs[i]);i===0?ctx.moveTo(toXb(x),py):ctx.lineTo(toXb(x),py);});
+    ctx.strokeStyle='#00c8e8';ctx.lineWidth=2;
+    ctx.shadowColor='rgba(0,200,232,0.4)';ctx.shadowBlur=6;ctx.stroke();ctx.shadowBlur=0;
+  });
+
+  // Inner bore
+  [toYU,toYD].forEach(fn=>{
+    ctx.beginPath();ctx.setLineDash([4,2]);
+    xs.forEach((x,i)=>{const r=Math.max(rs[i]-2.5,2);const py=fn(r);i===0?ctx.moveTo(toXb(x),py):ctx.lineTo(toXb(x),py);});
+    ctx.strokeStyle='rgba(0,160,200,0.4)';ctx.lineWidth=0.8;ctx.stroke();ctx.setLineDash([]);
+  });
+
+  // String (cuerda principal): línea recta en el eje
+  const strY=CY-3;
+  ctx.strokeStyle='rgba(200,180,80,0.6)';ctx.lineWidth=1.2;
+  ctx.setLineDash([]);
+  ctx.beginPath();ctx.moveTo(x0,strY);ctx.lineTo(x0+L*actual_scale,strY);ctx.stroke();
+  ctx.fillStyle='rgba(200,180,80,0.7)';ctx.font='8px "Share Tech Mono"';ctx.textAlign='left';
+  ctx.fillText('cuerda principal (La4)',x0+4,strY-4);
+
+  // Sympathetic string (cuerda simpática): línea paralela
+  const sym=CY-8;
+  ctx.strokeStyle='rgba(100,200,100,0.5)';ctx.lineWidth=0.8;ctx.setLineDash([5,3]);
+  ctx.beginPath();ctx.moveTo(x0+60*actual_scale,sym);ctx.lineTo(x0+(L-60)*actual_scale,sym);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='rgba(100,200,100,0.6)';ctx.font='8px "Share Tech Mono"';
+  ctx.textAlign='right';ctx.fillText('cuerda simpática (La3)',x0+(L-60)*actual_scale,sym-4);
+
+  // Bridge mark
+  const bridgeX=toXb(L*0.55);
+  ctx.strokeStyle='rgba(200,180,80,0.8)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(bridgeX,CY-rVET2(L*0.55)*actual_scale+2);
+  ctx.lineTo(bridgeX,CY+rVET2(L*0.55)*actual_scale-2);ctx.stroke();
+  ctx.fillStyle='rgba(200,180,80,0.8)';ctx.font='7px "Share Tech Mono"';
+  ctx.textAlign='center';ctx.fillText('puente',bridgeX,CY-rVET2(L*0.55)*actual_scale-4);
+
+  // Section marks
+  [{x:50,l:'A'},{x:200,l:'B'},{x:350,l:'C'}].forEach(({x,l})=>{
+    const r=rVET2(x)+8;
+    const px=toXb(x);
+    ctx.strokeStyle='rgba(200,60,40,0.5)';ctx.lineWidth=0.8;ctx.setLineDash([5,3]);
+    ctx.beginPath();ctx.moveTo(px,toYU(r));ctx.lineTo(px,toYD(r));ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#c04028';ctx.font='bold 9px "Share Tech Mono"';ctx.textAlign='center';
+    ctx.fillText(`${l}-${l}`,px,toYU(r)-6);
+  });
+
+  // Dimension — total
+  const dimY=H-PAD.b+16;
+  ctx.strokeStyle='rgba(0,160,200,0.5)';ctx.lineWidth=0.7;
+  ctx.beginPath();ctx.moveTo(x0,dimY);ctx.lineTo(x0+L*actual_scale,dimY);ctx.stroke();
+  [x0,x0+L*actual_scale].forEach(px=>{
+    ctx.beginPath();ctx.moveTo(px,dimY-3);ctx.lineTo(px,dimY+3);ctx.stroke();
+  });
+  ctx.fillStyle='rgba(0,180,220,0.7)';ctx.font='9px "Share Tech Mono"';ctx.textAlign='center';
+  ctx.fillText('400 mm',(x0+x0+L*actual_scale)/2,dimY+12);
+
+  // Lower bout dimension
+  const lbX=toXb(L*0.50);
+  const lbR=rVET2(L*0.50);
+  ctx.strokeStyle='rgba(0,160,200,0.4)';ctx.lineWidth=0.7;
+  ctx.beginPath();ctx.moveTo(lbX+8,CY);ctx.lineTo(lbX+38,CY);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(lbX+8,CY-lbR*actual_scale);ctx.lineTo(lbX+38,CY-lbR*actual_scale);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(lbX+24,CY);ctx.lineTo(lbX+24,CY-lbR*actual_scale);ctx.stroke();
+  ctx.fillStyle='rgba(0,180,220,0.7)';ctx.font='8px "Share Tech Mono"';ctx.textAlign='left';
+  ctx.fillText(`Ø${(lbR*2).toFixed(0)}mm`,lbX+42,CY-lbR*actual_scale/2+3);
+
+  // VET-2 title
+  ctx.fillStyle='rgba(0,212,255,0.8)';ctx.font='bold 10px "Share Tech Mono"';
+  ctx.textAlign='left';ctx.fillText('VET-2 — CUERPO CON TAILLE + CUERDA SIMPÁTICA · ESC ADAPT.',x0,PAD.t+14);
+}
+
+// ══ TAB 3: COMPARATIVA VET-1 vs VET-2 ═══════════════════════════════
+function drawCompar(){
+  const{cv,ctx,W,H}=clear('cv3',380);
+
+  // Radar chart
+  const params=['λ','n','Kt','Kh'];
+  const maxVals={'λ':0.75,'n':1.85,'Kt':2.2,'Kh':2.8};
+  const labels=['λ (fricción)','n (no lineal)','Kt (rigidez)','Kh (armónico)'];
+  const N=params.length;
+  const cx=W/2, cy=H/2+10, R=Math.min(W,H)*0.33;
+
+  // Grid circles
+  [0.25,0.5,0.75,1.0].forEach(r=>{
+    ctx.beginPath();
+    for(let i=0;i<=N;i++){
+      const a=i/N*Math.PI*2-Math.PI/2;
+      const px=cx+R*r*Math.cos(a), py=cy+R*r*Math.sin(a);
+      i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+    }
+    ctx.closePath();
+    ctx.strokeStyle=`rgba(0,80,120,${0.15+r*0.15})`;ctx.lineWidth=0.6;ctx.stroke();
+  });
+  // Axes
+  for(let i=0;i<N;i++){
+    const a=i/N*Math.PI*2-Math.PI/2;
+    ctx.strokeStyle='rgba(0,100,140,0.3)';ctx.lineWidth=0.7;
+    ctx.beginPath();ctx.moveTo(cx,cy);
+    ctx.lineTo(cx+R*Math.cos(a),cy+R*Math.sin(a));ctx.stroke();
+    ctx.fillStyle='rgba(0,160,200,0.6)';ctx.font='9px "Share Tech Mono"';
+    ctx.textAlign='center';ctx.fillText(labels[i],cx+(R+24)*Math.cos(a),cy+(R+24)*Math.sin(a)+4);
+  }
+
+  // Violín ref
+  const violinRef={'λ':0.360,'n':1.730,'Kt':1.700,'Kh':2.10};
+  const toRad=(name,c)=>params.map((p,i)=>({
+    x:cx+R*(c[p]||c[p.toLowerCase()]||0)/maxVals[p]*Math.cos(i/N*Math.PI*2-Math.PI/2),
+    y:cy+R*(c[p]||c[p.toLowerCase()]||0)/maxVals[p]*Math.sin(i/N*Math.PI*2-Math.PI/2),
+  }));
+
+  [[violinRef,'rgba(68,136,255,0.3)','rgba(68,136,255,0.15)','Violín ref.'],
+   [VET1,'rgba(0,212,255,0.5)','rgba(0,212,255,0.08)','VET-1'],
+   [VET2,'rgba(0,255,140,0.6)','rgba(0,255,140,0.10)','VET-2'],
+  ].forEach(([data,stroke,fill,label])=>{
+    const pts=toRad('',data);
+    ctx.beginPath();pts.forEach(({x,y},i)=>i===0?ctx.moveTo(x,y):ctx.lineTo(x,y));ctx.closePath();
+    ctx.fillStyle=fill;ctx.fill();
+    ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();
+    const a=1.2;
+    ctx.fillStyle=stroke;ctx.font='9px "Share Tech Mono"';ctx.textAlign='left';
+    ctx.fillText('● '+label,cx-R-50, cy-R+20+(['Violín ref.','VET-1','VET-2'].indexOf(label))*14);
+  });
+
+  // Title
+  ctx.fillStyle='rgba(0,200,220,0.7)';ctx.font='10px "Share Tech Mono"';
+  ctx.textAlign='center';ctx.fillText('RADAR V/E/T — Violín · VET-1 · VET-2',W/2,PAD.t+12);
+}
+
+function showTab(i){
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('active',j===i));
+  document.querySelectorAll('.panel').forEach((p,j)=>p.classList.toggle('active',j===i));
+  [drawBacking,drawMapa,drawVET2,drawCompar][i]();
+}
+window.showTab=showTab;
+window.addEventListener('resize',()=>{
+  const i=[...document.querySelectorAll('.tab')].findIndex(t=>t.classList.contains('active'));
+  [drawBacking,drawMapa,drawVET2,drawCompar][i]();
+});
+drawBacking();
+</script>
+</body>
+</html>

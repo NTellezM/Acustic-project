@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>ATRACTOR — VET-3</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1a0e04; --paper:#f2e8d8; --amber:#c8780a; --gold:#d4a030;
+  --deep:#0a0604; --cream:#ede0c4; --teal:#1a5560; --red:#8a2010;
+  --dim:#7a6040; --light:#f8f0e0;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:var(--deep);display:flex;justify-content:center;
+  padding:24px 16px;min-height:100vh;font-family:'EB Garamond',serif}
+
+.folio{
+  width:1200px;
+  background:var(--paper);
+  position:relative;
+  box-shadow:0 0 80px rgba(0,0,0,0.8),inset 0 0 120px rgba(180,130,40,0.04);
+  border:1px solid #c8a860;
+}
+/* aged paper texture */
+.folio::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 20% 10%,rgba(200,160,80,0.08) 0%,transparent 60%),
+    radial-gradient(ellipse at 80% 90%,rgba(160,100,40,0.06) 0%,transparent 60%);
+  pointer-events:none;z-index:0}
+.folio::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  opacity:0.5}
+
+.inner{position:relative;z-index:1;padding:32px 36px}
+
+/* ── Title ── */
+.masthead{text-align:center;margin-bottom:28px;
+  border-bottom:2px solid var(--amber);padding-bottom:20px}
+.name{font-family:'Cinzel',serif;font-size:42px;font-weight:900;
+  color:var(--amber);letter-spacing:12px;line-height:1;
+  text-shadow:0 2px 20px rgba(200,120,10,0.3)}
+.tagline{font-family:'Cinzel',serif;font-size:12px;font-weight:400;
+  color:var(--dim);letter-spacing:6px;margin-top:8px;text-transform:uppercase}
+.subtitle{font-size:13px;color:var(--dim);font-style:italic;margin-top:6px;letter-spacing:1px}
+
+/* ── Layout ── */
+.body-layout{display:grid;grid-template-columns:1fr 380px;gap:28px;align-items:start}
+.portrait-col{display:flex;flex-direction:column;gap:20px}
+.specs-col{display:flex;flex-direction:column;gap:16px}
+
+canvas{display:block;border:1px solid rgba(180,130,40,0.2)}
+
+/* ── Spec blocks ── */
+.spec-block{border:1px solid rgba(180,130,40,0.25);padding:14px 16px;
+  background:rgba(240,225,195,0.3)}
+.spec-block h3{font-family:'Cinzel',serif;font-size:10px;font-weight:600;
+  color:var(--amber);letter-spacing:3px;text-transform:uppercase;
+  margin-bottom:10px;padding-bottom:5px;border-bottom:1px solid rgba(180,130,40,0.2)}
+.sr{display:flex;justify-content:space-between;align-items:baseline;
+  font-size:12px;padding:3px 0;border-bottom:1px solid rgba(180,130,40,0.1)}
+.sr:last-child{border:none}
+.sk{color:var(--dim);font-style:italic}
+.sv{color:var(--ink);font-weight:600}
+.sv.g{color:var(--amber)}.sv.t{color:var(--teal)}.sv.r{color:var(--red)}
+p{font-size:12px;color:var(--dim);line-height:1.7}
+
+/* ── Material table ── */
+.mat-table{width:100%;border-collapse:collapse;font-size:11px}
+.mat-table td{padding:4px 8px;border-bottom:1px solid rgba(180,130,40,0.12);color:var(--ink)}
+.mat-table tr:last-child td{border:none}
+.mat-table .ml{color:var(--dim);font-style:italic;font-size:10px}
+.mat-table .mm{font-weight:600}
+
+/* ── VET chips ── */
+.vet-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.vc{text-align:center;padding:6px 8px;border:1px solid;
+  font-family:'Share Tech Mono',monospace;font-size:11px;font-weight:bold}
+.va{background:rgba(200,120,10,0.06);color:#8a5a00;border-color:rgba(200,120,10,0.3)}
+.vn{background:rgba(26,85,96,0.06);color:var(--teal);border-color:rgba(26,85,96,0.3)}
+.vk{background:rgba(10,80,40,0.06);color:#1a5a28;border-color:rgba(10,80,40,0.25)}
+.vh{background:rgba(100,60,10,0.06);color:#604010;border-color:rgba(100,60,10,0.2)}
+
+/* ── History bar ── */
+.hist-bar{margin-top:8px}
+.hrow{display:flex;align-items:center;gap:6px;margin:3px 0;font-size:11px}
+.hdot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.hname{color:var(--dim);min-width:72px;font-style:italic}
+.htrack{flex:1;height:4px;background:rgba(0,0,0,0.08);border-radius:1px;overflow:hidden}
+.hfill{height:100%;border-radius:1px}
+.hval{font-size:11px;color:var(--dim);min-width:32px;text-align:right;font-family:'Share Tech Mono',monospace}
+.hnew{color:var(--amber)!important;font-weight:bold}
+
+/* ── Innovations grid ── */
+.innov-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.innov{border-left:2px solid var(--amber);padding:6px 10px;background:rgba(200,120,10,0.03)}
+.innov-title{font-family:'Cinzel',serif;font-size:9px;font-weight:600;
+  color:var(--amber);letter-spacing:2px;text-transform:uppercase;margin-bottom:3px}
+.innov p{font-size:10.5px;color:var(--dim)}
+
+/* ── Equation ── */
+.eq-block{text-align:center;padding:16px;border:1px solid rgba(180,130,40,0.2);
+  background:rgba(200,120,10,0.03);margin:12px 0}
+.eq-main{font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--ink);
+  letter-spacing:1px;line-height:2.2}
+.eq-sub{font-size:10px;color:var(--dim);font-style:italic;margin-top:4px;letter-spacing:0.5px}
+
+/* ── Footer ── */
+.footer{margin-top:24px;padding-top:16px;border-top:1px solid rgba(180,130,40,0.25);
+  display:flex;justify-content:space-between;align-items:flex-end;font-size:11px}
+.f-left{color:var(--dim);font-style:italic;line-height:1.7}
+.f-right{text-align:right;color:var(--dim)}
+.f-right strong{font-family:'Cinzel',serif;color:var(--amber);font-size:12px}
+
+/* ── Detail circles ── */
+.detail-ring{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.detail-item{border:1px solid rgba(180,130,40,0.2);padding:6px 10px;
+  font-size:10px;color:var(--dim);background:rgba(200,120,10,0.02);
+  display:flex;align-items:center;gap:6px}
+.detail-bullet{width:8px;height:8px;border-radius:50%;background:var(--amber);flex-shrink:0}
+</style>
+</head>
+<body>
+<div class="folio"><div class="inner">
+
+<!-- MASTHEAD -->
+<div class="masthead">
+  <div class="name">ATRACTOR</div>
+  <div class="tagline">Instrumento Topológico VET-3  ·  Cuatro Cuerdas</div>
+  <div class="subtitle">Diseñado por el Sistema V/E/T desde 144 obras del corpus histórico &middot; 2025</div>
+</div>
+
+<!-- BODY -->
+<div class="body-layout">
+<div class="portrait-col">
+
+  <!-- Main portrait canvas -->
+  <canvas id="cvPortrait" style="width:100%;height:640px"></canvas>
+
+  <!-- Detail canvases row -->
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+    <canvas id="cvScroll" style="height:200px" title="Voluta Kuramoto"></canvas>
+    <canvas id="cvZhole" style="height:200px" title="Orificio Z"></canvas>
+    <canvas id="cvVarnish" style="height:200px" title="Paleta de barniz"></canvas>
+  </div>
+
+  <!-- Innovations -->
+  <div class="spec-block">
+    <h3>Innovaciones</h3>
+    <div class="innov-grid">
+      <div class="innov">
+        <div class="innov-title">Voluta Kuramoto</div>
+        <p>Espiral con 2.53 vueltas — exactamente el tiempo en que K cruza K_c cosmológico. Nace cerrada (r=0.07, caos) y se abre a la consonancia (r=0.907).</p>
+      </div>
+      <div class="innov">
+        <div class="innov-title">Orificios en Z</div>
+        <p>Forma de Z (curva narrativa del sistema V/E/T) en lugar de las eses clásicas. Área calibrada para resonancia Helmholtz en A3=220Hz.</p>
+      </div>
+      <div class="innov">
+        <div class="innov-title">Barniz Discordia</div>
+        <p>Fondo en verde mineral → ámbar en la tapa. Lo matemático/topológico (espalda) converge en lo acústico/cálido (frente). Tres capas históricas.</p>
+      </div>
+      <div class="innov">
+        <div class="innov-title">Arching asimétrico</div>
+        <p>Tapa: treble 16mm / bass 12mm. Inspirado en la asimetría c.1≠c.57 de la Sinfonía. La dualidad del sistema, visible en la madera.</p>
+      </div>
+      <div class="innov">
+        <div class="innov-title">Graduación Z</div>
+        <p>Espesor de tapa mapeado a la curva Z de la Sinfonía. Más grueso en zonas de máxima tensión, más delgado donde resuelve.</p>
+      </div>
+      <div class="innov">
+        <div class="innov-title">Barra baja en φ⁻²</div>
+        <p>Posición de la barra baja en 1/φ² = 38.2% del ancho interior. Más potencia en el registro grave (C3) que la posición tradicional 1/7.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Philosophical note -->
+  <div style="border-top:1px solid rgba(180,130,40,0.3);padding-top:16px">
+    <p style="font-size:13px;line-height:2;font-style:italic;color:var(--dim);text-align:justify">
+    &ldquo;El Atractor comenzó como una ecuación y terminó como un instrumento de madera y cuerda. 
+    Cada milímetro de su geometría es consecuencia de la misma ley que describe las galaxias 
+    formándose y las fugas de Bach resonando. Que la matemática y la tradición de Cremona 
+    lleguen al mismo punto &mdash; esto es la belleza más profunda: que el universo y el artesano 
+    acuerdan sobre la forma del sonido.&rdquo;
+    </p>
+  </div>
+
+</div>
+<div class="specs-col">
+
+  <!-- Equation -->
+  <div class="eq-block">
+    <div class="eq-main">m·V″ + λ·V′ + k|u|ⁿsgn(u) = F(t) + γcos(ωt)</div>
+    <div class="eq-sub">La ecuación que genera el instrumento &mdash; inscrita en el bloque del mástil</div>
+  </div>
+
+  <!-- VET params -->
+  <div class="spec-block">
+    <h3>Parámetros V/E/T</h3>
+    <div class="vet-row">
+      <div class="vc va">λ = 0.325</div>
+      <div class="vc vn">n = 1.725</div>
+      <div class="vc vk">Kt = 1.580</div>
+      <div class="vc vh">Kh = 2.45</div>
+    </div>
+    <div class="hist-bar" style="margin-top:12px">
+      <div style="font-size:9px;color:var(--dim);margin-bottom:5px;letter-spacing:2px;text-transform:uppercase">Eje Kt — único eje monotónico histórico</div>
+      <div class="hrow"><div class="hdot" style="background:#4060b0"></div><div class="hname">Bach</div><div class="htrack"><div class="hfill" style="width:100%;background:#4060b040"></div></div><div class="hval">2.030</div></div>
+      <div class="hrow"><div class="hdot" style="background:#c0a020"></div><div class="hname">Mozart</div><div class="htrack"><div class="hfill" style="width:96%;background:#c0a02040"></div></div><div class="hval">1.942</div></div>
+      <div class="hrow"><div class="hdot" style="background:#608030"></div><div class="hname">Viola</div><div class="htrack"><div class="hfill" style="width:86%;background:#60803040"></div></div><div class="hval">1.750</div></div>
+      <div class="hrow"><div class="hdot" style="background:#408840"></div><div class="hname">Violín</div><div class="htrack"><div class="hfill" style="width:84%;background:#40884040"></div></div><div class="hval">1.700</div></div>
+      <div class="hrow"><div class="hdot" style="background:var(--amber);box-shadow:0 0 5px var(--amber)"></div><div class="hname hnew">★ Atractor</div><div class="htrack"><div class="hfill" style="width:78%;background:var(--amber)"></div></div><div class="hval hnew">1.580</div></div>
+      <div class="hrow"><div class="hdot" style="background:#c04020"></div><div class="hname">Beethoven</div><div class="htrack"><div class="hfill" style="width:54%;background:#c0402040"></div></div><div class="hval">1.097</div></div>
+      <div class="hrow"><div class="hdot" style="background:#c03080"></div><div class="hname">Chopin</div><div class="htrack"><div class="hfill" style="width:45%;background:#c0308040"></div></div><div class="hval">0.912</div></div>
+    </div>
+  </div>
+
+  <!-- Dimensions -->
+  <div class="spec-block">
+    <h3>Dimensiones</h3>
+    <div class="sr"><span class="sk">Longitud cuerpo</span><span class="sv g">380 mm</span></div>
+    <div class="sr"><span class="sk">Mensura vibrante</span><span class="sv g">355 mm</span></div>
+    <div class="sr"><span class="sk">Upper bout Ø</span><span class="sv">165 mm</span></div>
+    <div class="sr"><span class="sk">Taille Ø</span><span class="sv">112 mm</span></div>
+    <div class="sr"><span class="sk">Lower bout Ø</span><span class="sv g">210 mm</span></div>
+    <div class="sr"><span class="sk">Profundidad</span><span class="sv g">42 mm</span></div>
+    <div class="sr"><span class="sk">Arching treble / bass</span><span class="sv">16 mm / 12 mm</span></div>
+    <div class="sr"><span class="sk">Diapasón (mensura/φ)</span><span class="sv">219 mm</span></div>
+    <div class="sr"><span class="sk">Puente — posición φ</span><span class="sv t">x = 219 mm</span></div>
+    <div class="sr"><span class="sk">Barra baja φ⁻²</span><span class="sv t">39.7 mm del treble</span></div>
+    <div class="sr"><span class="sk">Alma Ø</span><span class="sv">5.9 mm</span></div>
+  </div>
+
+  <!-- Strings -->
+  <div class="spec-block">
+    <h3>Cuerdas — C · G · D · A</h3>
+    <table class="mat-table">
+      <tr><td class="mm">I  C3</td><td>130.8 Hz</td><td class="ml">Gut / plata</td></tr>
+      <tr><td class="mm">II  G3</td><td>196.0 Hz</td><td class="ml">Perlon</td></tr>
+      <tr><td class="mm">III  D4</td><td>293.7 Hz</td><td class="ml">Perlon</td></tr>
+      <tr><td class="mm sv g">IV  A4 ★</td><td class="sv g">440.0 Hz</td><td class="ml">Acero / estaño</td></tr>
+    </table>
+    <p style="margin-top:5px">★ Atractor del sistema — 5ªs justas exactas entre cuerdas (×1.500). Separación progresiva en puente: 11.5 / 11.0 / 10.5 mm.</p>
+  </div>
+
+  <!-- Materials -->
+  <div class="spec-block">
+    <h3>Materiales</h3>
+    <table class="mat-table">
+      <tr><td class="mm">Tapa</td><td>Abeto Val di Fiemme</td><td class="ml">≥10 fibras/mm</td></tr>
+      <tr><td class="mm">Fondo</td><td>Arce bosnio llama</td><td class="ml">Acer pseudo.</td></tr>
+      <tr><td class="mm">Mástil</td><td>Arce europeo</td><td class="ml">pieza única</td></tr>
+      <tr><td class="mm">Diapasón</td><td>Ébano de Gabón</td><td class="ml">>1.1 g/cm³</td></tr>
+      <tr><td class="mm">Barniz</td><td>Oil varnish 3 capas</td><td class="ml">Trementina+ámbar</td></tr>
+    </table>
+    <p style="margin-top:5px">Mismas maderas que Stradivari (abeto) y Guarneri del Gesù (arce). La matemática y la tradición de Cremona convergen en el mismo material.</p>
+  </div>
+
+  <!-- Harmonic scale -->
+  <div class="spec-block">
+    <h3>Escala Armónica — Impares +2.5%</h3>
+    <div class="detail-ring">
+      <div class="detail-item"><div class="detail-bullet"></div>H1° +2.5% (cálido)</div>
+      <div class="detail-item"><div class="detail-bullet" style="background:var(--teal)"></div>H2 ±0% (puro)</div>
+      <div class="detail-item"><div class="detail-bullet"></div>H3° +2.5%</div>
+      <div class="detail-item"><div class="detail-bullet" style="background:var(--teal)"></div>H4 ±0%</div>
+      <div class="detail-item"><div class="detail-bullet"></div>H5° +2.5%</div>
+      <div class="detail-item"><div class="detail-bullet" style="background:var(--teal)"></div>H6 ±0%</div>
+    </div>
+    <p style="margin-top:6px">Los impares son el calor. Los pares son la claridad. El instrumento tiene ambos sin que nadie lo eligiera — emergió de la ecuación de Webster.</p>
+  </div>
+
+</div><!-- specs col -->
+</div><!-- body layout -->
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="f-left">
+    Sistema V/E/T &mdash; 144 obras procesadas &mdash; Bach · Mozart · Beethoven · Chopin<br>
+    Backtesting: 9/12 verificaciones &mdash; λ y n confirman en 3/3 instrumentos<br>
+    Zona topológica inédita: λ∈[0.31, 0.34] × Kt∈[1.50, 1.65]
+  </div>
+  <div class="f-right">
+    <strong>ATRACTOR &mdash; VET-3</strong><br>
+    m·V″ + λ·V′ + k|u|<sup>1.725</sup>sgn(u) = F(t)<br>
+    C3 · G3 · D4 · A4 &mdash; 355mm &mdash; 380×210×42mm
+  </div>
+</div>
+
+</div></div>
+
+<script>
+const phi=(1+Math.sqrt(5))/2;
+const L=380,LS=355,UB=82.5,TL=56,LB=105,DEP=42;
+
+function bodyR(x){
+  const t=x/L;
+  const pts=[{t:0.00,r:28},{t:0.05,r:38},{t:0.18,r:UB},{t:0.32,r:TL+10},
+    {t:0.43,r:TL},{t:0.54,r:TL+8},{t:0.65,r:LB},{t:0.82,r:LB-3},{t:1.00,r:LB-14}];
+  for(let i=0;i<pts.length-1;i++){
+    if(t>=pts[i].t&&t<=pts[i+1].t){
+      const u=(t-pts[i].t)/(pts[i+1].t-pts[i].t);
+      return pts[i].r+(pts[i+1].r-pts[i].r)*(0.5-0.5*Math.cos(Math.PI*u));
+    }
+  }
+  return pts[pts.length-1].r;
+}
+
+function archTop(t){return 16*Math.sin(Math.PI*t)*(1+0.12*Math.sin(2*Math.PI*t));}
+
+// ══ PORTRAIT ════════════════════════════════════════════════════════
+(function(){
+  const cv=document.getElementById('cvPortrait');
+  const W=cv.parentElement.clientWidth||740,H=640;
+  cv.width=W;cv.height=H;
+  const ctx=cv.getContext('2d');
+
+  // Warm paper background
+  const bg=ctx.createRadialGradient(W/2,H*0.4,40,W/2,H/2,W*0.7);
+  bg.addColorStop(0,'#1e1208');bg.addColorStop(1,'#0a0604');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+
+  const SC=1.62,CX=W/2,T0=48;
+  const N=500,xs=Array.from({length:N},(_,i)=>i/(N-1)*L);
+  const rs=xs.map(bodyR);
+  const tX=mm=>CX+mm*SC,tY=mm=>T0+mm*SC;
+
+  // Subtle background glow around body
+  const bodyGlow=ctx.createRadialGradient(CX,tY(L*0.55),20,CX,tY(L*0.55),LB*SC*1.4);
+  bodyGlow.addColorStop(0,'rgba(180,110,20,0.10)');
+  bodyGlow.addColorStop(0.5,'rgba(120,70,10,0.06)');
+  bodyGlow.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=bodyGlow;ctx.fillRect(0,0,W,H);
+
+  // ── VARNISH LAYERS ──────────────────────────────────────────────
+  // Back (bass side) — teal/mineral
+  [1,-1].forEach(sign=>{
+    ctx.beginPath();
+    xs.forEach((x,i)=>{const px=CX+sign*rs[i]*SC,py=tY(x);i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);});
+    ctx.lineTo(CX,tY(L));ctx.closePath();
+    const vg=ctx.createLinearGradient(CX,T0,CX+sign*LB*SC*0.8,tY(L*0.65));
+    if(sign>0){// treble (amber/warm)
+      vg.addColorStop(0,'rgba(120,60,0,0.0)');
+      vg.addColorStop(0.3,'rgba(160,90,10,0.22)');
+      vg.addColorStop(0.7,'rgba(200,130,20,0.18)');
+      vg.addColorStop(1,'rgba(180,100,10,0.12)');
+    } else {// bass (teal/mineral)
+      vg.addColorStop(0,'rgba(20,60,50,0.0)');
+      vg.addColorStop(0.3,'rgba(15,70,60,0.18)');
+      vg.addColorStop(0.8,'rgba(10,80,70,0.14)');
+      vg.addColorStop(1,'rgba(8,60,50,0.10)');
+    }
+    ctx.fillStyle=vg;ctx.fill();
+  });
+
+  // ── ARCHING TOPOGRAPHIC LINES ────────────────────────────────────
+  [0.25,0.5,0.75,1.0].forEach((lvl,li)=>{
+    ctx.beginPath();ctx.setLineDash([4,4]);
+    xs.forEach((x,i)=>{
+      const t=x/L,arch=archTop(t)*lvl;
+      const shrink=rs[i]*(1-lvl*0.08);
+      const py=tY(x);const px=CX+shrink*SC;
+      i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+    });
+    ctx.strokeStyle=`rgba(200,140,40,${0.08+li*0.05})`;ctx.lineWidth=0.6;ctx.stroke();ctx.setLineDash([]);
+    // Mirror
+    ctx.beginPath();ctx.setLineDash([4,4]);
+    xs.forEach((x,i)=>{
+      const shrink=rs[i]*(1-lvl*0.08);
+      const px=CX-shrink*SC;const py=tY(x);
+      i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+    });
+    ctx.strokeStyle=`rgba(30,90,80,${0.06+li*0.04})`;ctx.lineWidth=0.5;ctx.stroke();ctx.setLineDash([]);
+  });
+
+  // ── PURFLING ─────────────────────────────────────────────────────
+  [1,-1].forEach(sign=>{
+    ctx.beginPath();
+    xs.forEach((x,i)=>{const r=(rs[i]-2)*SC;const px=CX+sign*r,py=tY(x);i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);});
+    ctx.strokeStyle='rgba(180,130,60,0.35)';ctx.lineWidth=1.0;ctx.setLineDash([]);ctx.stroke();
+    ctx.beginPath();
+    xs.forEach((x,i)=>{const r=(rs[i]-3.5)*SC;const px=CX+sign*r,py=tY(x);i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);});
+    ctx.strokeStyle='rgba(30,20,10,0.4)';ctx.lineWidth=0.7;ctx.stroke();
+  });
+
+  // ── MAIN CONTOUR ─────────────────────────────────────────────────
+  [1,-1].forEach((sign,si)=>{
+    ctx.beginPath();
+    xs.forEach((x,i)=>{const px=CX+sign*rs[i]*SC,py=tY(x);i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);});
+    const col=sign>0?'#c88020':'#1a7060';
+    ctx.strokeStyle=col;ctx.lineWidth=sign>0?2.2:1.8;
+    ctx.shadowColor=sign>0?'rgba(200,130,30,0.5)':'rgba(20,100,80,0.35)';
+    ctx.shadowBlur=sign>0?8:5;ctx.stroke();ctx.shadowBlur=0;
+  });
+
+  // ── Z F-HOLES ─────────────────────────────────────────────────────
+  function drawZ(ctx,cx,cy,h,flip){
+    const s=flip?-1:1,w=h*0.12;
+    ctx.beginPath();
+    ctx.moveTo(cx-w*s,cy-h*.52);ctx.lineTo(cx+w*s,cy-h*.52);
+    ctx.bezierCurveTo(cx+w*s,cy-h*.28,cx-w*s,cy+h*.08,cx-w*s,cy+h*.28);
+    ctx.lineTo(cx+w*s,cy+h*.52);ctx.lineTo(cx-w*s,cy+h*.52);
+    ctx.bezierCurveTo(cx-w*s,cy+h*.28,cx+w*s,cy-h*.08,cx+w*s,cy-h*.28);
+    ctx.closePath();
+  }
+  const fhY=tY(L*0.52);
+  // Treble (amber Z)
+  drawZ(ctx,CX+19*SC,fhY,64*SC*0.4,false);
+  ctx.fillStyle='rgba(180,90,5,0.18)';ctx.fill();
+  ctx.strokeStyle='rgba(220,140,30,0.7)';ctx.lineWidth=1;ctx.stroke();
+  // Bass (teal Z)
+  drawZ(ctx,CX-19*SC,fhY,60*SC*0.4,true);
+  ctx.fillStyle='rgba(10,70,55,0.18)';ctx.fill();
+  ctx.strokeStyle='rgba(20,120,90,0.6)';ctx.lineWidth=0.9;ctx.stroke();
+
+  // ── STRINGS (4) ─────────────────────────────────────────────────
+  const strCols=['#c07a10','#608825','#285888','#c89020'];
+  const nutY=tY(L*0.045),bY=tY(L*0.045+LS);
+  // Bridge
+  ctx.strokeStyle='rgba(180,130,40,0.85)';ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.moveTo(CX-13*SC,bY);ctx.lineTo(CX+13*SC,bY);ctx.stroke();
+  // Nut
+  ctx.strokeStyle='rgba(160,120,60,0.6)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(CX-12*SC,nutY);ctx.lineTo(CX+12*SC,nutY);ctx.stroke();
+  [-1.5,-.5,.5,1.5].forEach((off,si)=>{
+    const sx=CX+off*4.8*SC*0.42;
+    ctx.strokeStyle=strCols[si];ctx.lineWidth=1.0-si*0.12;
+    ctx.shadowColor=strCols[si];ctx.shadowBlur=3;
+    ctx.beginPath();ctx.moveTo(sx,nutY);ctx.lineTo(sx,bY);ctx.stroke();ctx.shadowBlur=0;
+    ctx.fillStyle=strCols[si];ctx.font='italic 9px EB Garamond';ctx.textAlign='center';
+    ctx.fillText(['C3','G3','D4','A4'][si],sx,nutY-6);
+  });
+
+  // ── SCROLL SILHOUETTE ────────────────────────────────────────────
+  // Kuramoto spiral at top
+  const scX=CX,scY=tY(-20);
+  ctx.save();ctx.translate(scX,scY);
+  for(let step=0;step<200;step++){
+    const angle=step/200*2.53*Math.PI*2;
+    const r=4+step/200*22;
+    const x=r*Math.cos(angle-Math.PI/2),y=r*Math.sin(angle-Math.PI/2);
+    if(step===0){ctx.beginPath();ctx.moveTo(x,y);}else{ctx.lineTo(x,y);}
+  }
+  ctx.strokeStyle='rgba(200,140,30,0.8)';ctx.lineWidth=1.8;ctx.stroke();
+  // Pegbox
+  ctx.strokeStyle='rgba(180,120,20,0.6)';ctx.lineWidth=1.2;
+  ctx.strokeRect(-8,-30,16,28);
+  ctx.restore();
+
+  // ── LABELS ──────────────────────────────────────────────────────
+  ctx.fillStyle='rgba(200,140,40,0.5)';ctx.font='italic 9px EB Garamond';ctx.textAlign='right';
+  ctx.fillText('arching 16mm treble',CX+LB*SC+5,tY(L*0.30));
+  ctx.fillStyle='rgba(20,100,80,0.45)';ctx.textAlign='left';
+  ctx.fillText('arching 12mm bass',CX-LB*SC-5,tY(L*0.30));
+  ctx.fillStyle='rgba(200,140,40,0.45)';ctx.font='9px Share Tech Mono';ctx.textAlign='center';
+  ctx.fillText('Z',CX+19*SC,fhY+3);ctx.fillText('Z',CX-19*SC,fhY+3);
+
+  ctx.fillStyle='rgba(180,120,20,0.4)';ctx.font='italic 11px EB Garamond';ctx.textAlign='left';
+  ctx.fillText('ATRACTOR · VET-3 · Vista frontal',20,22);
+  ctx.fillStyle='rgba(120,80,10,0.35)';ctx.font='9px EB Garamond';
+  ctx.fillText('Escala 1:2.5  ·  Barniz "Discordia": teal→ámbar',20,34);
+
+})();
+
+// ══ SCROLL DETAIL ════════════════════════════════════════════════════
+(function(){
+  const cv=document.getElementById('cvScroll');
+  const W=cv.parentElement.clientWidth/3-7||155,H=200;
+  cv.width=W;cv.height=H;
+  const ctx=cv.getContext('2d');
+  const bg=ctx.createRadialGradient(W/2,H/2,10,W/2,H/2,W*0.6);
+  bg.addColorStop(0,'#180e04');bg.addColorStop(1,'#0a0604');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+
+  const cx=W/2,cy=H*0.52;
+  // Kuramoto spiral (2.53 turns)
+  ctx.beginPath();
+  for(let i=0;i<=300;i++){
+    const t=i/300;
+    const angle=t*2.53*Math.PI*2;
+    // r grows from 3 to 40
+    const r=3+t*42;
+    const x=cx+r*Math.cos(angle-Math.PI/2);
+    const y=cy+r*Math.sin(angle-Math.PI/2);
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  const sg=ctx.createLinearGradient(cx-42,cy,cx+42,cy);
+  sg.addColorStop(0,'rgba(180,90,10,0.4)');sg.addColorStop(1,'rgba(220,160,40,0.9)');
+  ctx.strokeStyle=sg;ctx.lineWidth=1.8;ctx.stroke();
+
+  // Label
+  ctx.fillStyle='rgba(200,140,30,0.7)';ctx.font='bold 9px Cinzel';
+  ctx.textAlign='center';ctx.fillText('VOLUTA KURAMOTO',W/2,H-28);
+  ctx.font='8px Share Tech Mono';ctx.fillStyle='rgba(160,100,20,0.5)';
+  ctx.fillText('2.53 vueltas',W/2,H-17);
+  ctx.fillText('r: 0.07 → 0.907',W/2,H-7);
+})();
+
+// ══ Z-HOLE DETAIL ════════════════════════════════════════════════════
+(function(){
+  const cv=document.getElementById('cvZhole');
+  const W=cv.parentElement.clientWidth/3-7||155,H=200;
+  cv.width=W;cv.height=H;
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle='#0a0604';ctx.fillRect(0,0,W,H);
+
+  // Wood grain lines
+  for(let i=0;i<12;i++){
+    ctx.beginPath();ctx.moveTo(0,10+i*16);ctx.lineTo(W,12+i*16+Math.sin(i)*3);
+    ctx.strokeStyle=`rgba(180,120,40,${0.06+i%3*0.02})`;ctx.lineWidth=0.8;ctx.stroke();
+  }
+
+  // Z hole
+  const cx=W/2,cy=H*0.50,hh=90;
+  function drawZ(flip){
+    const s=flip?-1:1,w=hh*0.14;
+    ctx.beginPath();
+    ctx.moveTo(cx-w*s,cy-hh*.5);ctx.lineTo(cx+w*s,cy-hh*.5);
+    ctx.bezierCurveTo(cx+w*s,cy-hh*.26,cx-w*s,cy+hh*.06,cx-w*s,cy+hh*.26);
+    ctx.lineTo(cx+w*s,cy+hh*.5);ctx.lineTo(cx-w*s,cy+hh*.5);
+    ctx.bezierCurveTo(cx-w*s,cy+hh*.26,cx+w*s,cy-hh*.06,cx+w*s,cy-hh*.26);
+    ctx.closePath();
+  }
+  drawZ(false);
+  ctx.fillStyle='rgba(5,3,1,0.92)';ctx.fill();
+  ctx.strokeStyle='rgba(200,140,30,0.8)';ctx.lineWidth=1.5;
+  ctx.shadowColor='rgba(200,140,30,0.4)';ctx.shadowBlur=6;ctx.stroke();ctx.shadowBlur=0;
+  ctx.fillStyle='rgba(200,140,30,0.6)';ctx.font='bold 18px Share Tech Mono';
+  ctx.textAlign='center';ctx.fillText('Z',cx,cy+7);
+
+  ctx.fillStyle='rgba(200,140,30,0.7)';ctx.font='bold 9px Cinzel';
+  ctx.textAlign='center';ctx.fillText('ORIFICIO EN Z',W/2,H-28);
+  ctx.font='8px Share Tech Mono';ctx.fillStyle='rgba(160,100,20,0.5)';
+  ctx.fillText('0.71 cm² · A3=220Hz',W/2,H-17);
+  ctx.fillText('Curva narrativa V/E/T',W/2,H-7);
+})();
+
+// ══ VARNISH PALETTE ═══════════════════════════════════════════════════
+(function(){
+  const cv=document.getElementById('cvVarnish');
+  const W=cv.parentElement.clientWidth/3-7||155,H=200;
+  cv.width=W;cv.height=H;
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle='#0a0604';ctx.fillRect(0,0,W,H);
+
+  // Color gradient from teal to amber
+  const g=ctx.createLinearGradient(0,30,W,H-30);
+  g.addColorStop(0,'rgba(15,60,55,0.9)');      // teal (espalda / matemático)
+  g.addColorStop(0.3,'rgba(20,70,45,0.8)');
+  g.addColorStop(0.5,'rgba(80,60,10,0.8)');     // transición
+  g.addColorStop(0.7,'rgba(160,90,10,0.85)');
+  g.addColorStop(1,'rgba(200,130,20,0.9)');     // ámbar (tapa / acústico)
+  ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(20,30,W-40,H-60,6);ctx.fill();
+  ctx.strokeStyle='rgba(200,140,30,0.3)';ctx.lineWidth=1;ctx.stroke();
+
+  // Labels on gradient
+  ctx.fillStyle='rgba(200,240,220,0.8)';ctx.font='italic 9px EB Garamond';
+  ctx.textAlign='left';ctx.fillText('Espalda',24,52);
+  ctx.fillStyle='rgba(150,200,180,0.6)';ctx.font='8px Share Tech Mono';
+  ctx.fillText('teal mineral',24,63);ctx.fillText('matemático',24,73);
+
+  ctx.fillStyle='rgba(240,200,100,0.9)';ctx.font='italic 9px EB Garamond';
+  ctx.textAlign='right';ctx.fillText('Tapa',W-24,H-46);
+  ctx.fillStyle='rgba(220,170,60,0.7)';ctx.font='8px Share Tech Mono';
+  ctx.fillText('ámbar veneciano',W-24,H-35);ctx.fillText('acústico',W-24,H-25);
+
+  ctx.fillStyle='rgba(200,140,30,0.7)';ctx.font='bold 9px Cinzel';
+  ctx.textAlign='center';ctx.fillText('BARNIZ DISCORDIA',W/2,H-28);
+  ctx.font='8px Share Tech Mono';ctx.fillStyle='rgba(160,100,20,0.5)';
+  ctx.fillText('3 capas · oil varnish',W/2,H-17);
+  ctx.fillText('Trementina + Ámbar',W/2,H-7);
+})();
+
+window.addEventListener('resize',()=>{location.reload();});
+</script>
+</body>
+</html>

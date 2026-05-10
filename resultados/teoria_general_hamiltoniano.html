@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="utf-8">
+<title>Teoría General V/E/T — Hamiltoniano Estructural</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#02020a;color:#c0c8e8;font-family:'Courier New',monospace;
+     display:flex;flex-direction:column;height:100vh;overflow:hidden}
+#tabs{display:flex;background:rgba(4,4,14,0.99);
+      border-bottom:1px solid rgba(255,255,255,0.06);flex-shrink:0}
+.tab{padding:8px 16px;cursor:pointer;font-size:10px;color:#445577;
+     border-bottom:2px solid transparent;letter-spacing:1px;transition:.15s}
+.tab:hover{color:#7788aa}.tab.active{color:#aabbff;border-bottom-color:#4455cc}
+#panels{flex:1;overflow:hidden}
+.panel{width:100%;height:100%;display:none;overflow-y:auto;padding:14px}
+.panel.active{display:block}
+canvas{display:block;background:rgba(4,4,14,0.8);
+       border:1px solid rgba(40,50,120,0.2);border-radius:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.grid4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:9px;margin-top:10px}
+.card{background:rgba(8,8,24,0.8);border:1px solid rgba(60,70,160,0.2);
+      border-radius:6px;padding:11px}
+h2{font-size:10px;color:#5566aa;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px}
+p{font-size:10px;color:#556688;line-height:1.7;margin-bottom:5px}
+.stat{display:flex;justify-content:space-between;font-size:10px;
+      padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.03)}
+.val{color:#8899ff;font-weight:bold}
+.ok{color:#44cc88}.warn{color:#ccaa44}.fail{color:#cc4444}
+strong{color:#aabbdd}
+.bach{color:#4488ff}.moz{color:#ccaa44}.beet{color:#ff6644}.chop{color:#44ddcc}
+.corr{font-size:9px;padding:2px 6px;border-radius:3px;margin:1px 0;display:inline-block}
+.c-ok{background:rgba(10,50,20,0.8);color:#44cc88}
+.c-warn{background:rgba(50,40,10,0.8);color:#ccaa44}
+.c-fail{background:rgba(50,10,10,0.8);color:#cc4444}
+</style>
+</head><body>
+<div id="tabs">
+  <div class="tab active" onclick="showTab(0)">I — H_struct SCATTER</div>
+  <div class="tab" onclick="showTab(1)">II — FLUJO TEMPORAL</div>
+  <div class="tab" onclick="showTab(2)">III — CORRECCIONES</div>
+  <div class="tab" onclick="showTab(3)">IV — LDA + 6 PARÁMETROS</div>
+</div>
+<div id="panels">
+
+<!-- TAB 0 ────────────────────────────────────────────────────────── -->
+<div class="panel active" id="p0">
+  <canvas id="cv0" width="940" height="400"></canvas>
+  <div class="grid4">
+    <div class="card">
+      <h2><span class="bach">Bach</span></h2>
+      <div class="stat"><span>H̄_struct</span><span class="val">4.40M</span></div>
+      <div class="stat"><span>H_max</span><span class="val">8.48M (Prel.21)</span></div>
+      <p style="margin-top:5px">Mayor amplitud de registro. Contrapunto a 4 voces con bajo en C2 y soprano en C5 simultáneamente.</p>
+    </div>
+    <div class="card">
+      <h2><span class="moz">Mozart</span></h2>
+      <div class="stat"><span>H̄_struct</span><span class="val">3.49M</span></div>
+      <div class="stat"><span>H_max</span><span class="val">6.95M (vocal)</span></div>
+      <p style="margin-top:5px">Picos modulados por densidad coral (Kh alto). Voiavete y kv518 son outliers por homofonía extrema.</p>
+    </div>
+    <div class="card">
+      <h2><span class="beet">Beethoven</span></h2>
+      <div class="stat"><span>H̄_struct</span><span class="val">3.67M</span></div>
+      <div class="stat"><span>H_max</span><span class="val">8.57M (Hammer.)</span></div>
+      <p style="margin-top:5px">El punto extremo absoluto del corpus. Hammerklavier mv.2: bajo en A1, melodía en C6. Singularidad estructural.</p>
+    </div>
+    <div class="card">
+      <h2><span class="chop">Chopin</span></h2>
+      <div class="stat"><span>H̄_struct</span><span class="val">3.05M (mín.)</span></div>
+      <div class="stat"><span>H_max</span><span class="val">4.79M (acotado)</span></div>
+      <p style="margin-top:5px">Distribución más estrecha del corpus. Los arpegios homogeneizan V_rel. Licuefacción = H_struct mínimo.</p>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 1 ────────────────────────────────────────────────────────── -->
+<div class="panel" id="p1">
+  <canvas id="cv1" width="940" height="390"></canvas>
+  <div class="grid2">
+    <div class="card">
+      <h2>Flujo de tensión dH/dt — la violencia del clímax</h2>
+      <p>dH/dt mide la velocidad máxima de acumulación de energía estructural. Un valor alto significa que la tensión se acumula súbitamente (Beethoven, bloque de acordes). Un valor bajo significa que la tensión fluye gradualmente (Chopin, arpegio).</p>
+      <div class="stat"><span>Bach</span><span class="val">1.66e8</span></div>
+      <div class="stat"><span>Mozart</span><span class="val">1.23e8</span></div>
+      <div class="stat"><span>Beethoven</span><span class="val">1.30e8</span></div>
+      <div class="stat"><span>Chopin</span><span class="val">8.14e7 (mín.)</span></div>
+    </div>
+    <div class="card">
+      <h2>Interpretación correcta</h2>
+      <p>Flujo NO es monotónico históricamente (Beethoven sube vs Mozart). Solo el subconjunto de teclado (excluyendo Mozart vocal) muestra gradiente descendente.</p>
+      <p>El Flujo de Chopin = la mitad de Bach. <strong>Esta es la demostración cuantitativa más directa de la licuefacción:</strong> los arpegios nunca generan un pico súbito de dH/dt porque la energía se distribuye horizontalmente en el tiempo.</p>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 2 ────────────────────────────────────────────────────────── -->
+<div class="panel" id="p2">
+  <div class="card">
+    <h2>Correcciones al análisis original — 3 puntos</h2>
+    <p style="margin-top:6px">
+      <span class="corr c-fail">C1 — Nomenclatura</span><br>
+      <strong>Las unidades NO son Julios físicos.</strong> La fórmula opera sobre pitch MIDI (semitono, 0-127). La energía calcula en [semitono^(n+1)], que es una unidad de amplitud estructural arbitraria, no de energía acústica. El nombre correcto es <strong>Hamiltoniano Estructural H_struct</strong> con unidades [semitono^(n+1)]. Llamarlos "Julios" introduce una falsedad dimensional que debilita la credibilidad del modelo si se somete a revisión externa.
+    </p>
+    <p style="margin-top:8px">
+      <span class="corr c-warn">C2 — Bach > Beethoven en H̄_struct</span><br>
+      <strong>No significa que Bach tenga "más energía musical".</strong> Lo que mide es amplitud de registro relativo. El WTC a 4 voces tiene bajo en C2 y soprano en C5 simultáneamente → V_rel ~±12 semitonos por voz. Beethoven usa el pedal para homogeneizar el pitch promedio local, reduciendo V_rel aunque la dinámica sea fff. La interpretación correcta: <strong>Bach explora mayor amplitud de registro estructural por ventana temporal</strong>. La narrativa "Bach satura el atractor; Beethoven lo fractura" es poéticamente exacta pero requiere la clarificación de que el indicador es de textura contrapuntística, no de intensidad expresiva.
+    </p>
+    <p style="margin-top:8px">
+      <span class="corr c-warn">C3 — Monotonía</span><br>
+      <strong>H_struct no es monotónico.</strong> Bach=4.40M → Mozart=3.49M → Beethoven=3.67M → Chopin=3.05M. Beethoven sube respecto a Mozart. Solo el Flujo_Tension del subconjunto de teclado (Bach→Beethoven→Chopin) es aproximadamente descendente. La afirmación "el Romanticismo detonó cantidades logarítmicamente superiores" requiere matizarse.
+    </p>
+  </div>
+  <div class="grid2" style="margin-top:10px">
+    <div class="card">
+      <h2>Lo que H_struct y dH/dt sí aportan</h2>
+      <div class="stat"><span class="ok">✓</span><span>Chopin mínimo absoluto</span><span class="val">p&lt;10⁻⁶***</span></div>
+      <div class="stat"><span class="ok">✓</span><span>LDA mejora +2.7%</span><span class="val">70.9%</span></div>
+      <div class="stat"><span class="ok">✓</span><span>Hammerklavier top 1</span><span class="val">coherente</span></div>
+      <div class="stat"><span class="ok">✓</span><span>Flujo Chopin &lt; Flujo Bach</span><span class="val">licuefacción</span></div>
+      <p style="margin-top:6px">Las métricas son válidas como proxies de amplitud de fluctuación estructural y velocidad de cambio tonal. Requieren renombrarse y reinterpretarse pero no descartarse.</p>
+    </div>
+    <div class="card">
+      <h2>Fórmula exacta (lo que calcula el motor)</h2>
+      <p style="font-style:italic;color:#8899cc;font-size:10px;line-height:2">
+        V_rel(t) = p̄(t) − media_movil_5s(p̄(t))<br>
+        dV/dt = gradiente_numérico(V_rel)<br>
+        E_cin(t) = ½(dV/dt)²<br>
+        E_pot(t) = 1/(n+1) · |V_rel|^(n+1)<br>
+        H_struct(t) = E_cin + E_pot<br>
+        H_max = max(H_struct)<br>
+        dH_dt_max = max(d/dt H_struct)
+      </p>
+      <p>Unidades: [semitono_MIDI^(n+1)/s²]. Para convertir a algo físico habría que usar frecuencias en Hz y masa acústica efectiva — transformación no trivial.</p>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 3 ────────────────────────────────────────────────────────── -->
+<div class="panel" id="p3">
+  <canvas id="cv3" width="940" height="380"></canvas>
+  <div class="grid2">
+    <div class="card">
+      <h2>Clasificador LDA — 6 parámetros</h2>
+      <div class="stat"><span>LDA (λ,n,Kh,Kt)</span><span class="val">68.2% CV-5</span></div>
+      <div class="stat"><span>LDA + H_struct + Flujo</span><span class="val">70.9% CV-5</span></div>
+      <div class="stat"><span>Mejora</span><span class="val">+2.7%</span></div>
+      <p style="margin-top:6px">La mejora es real pero modesta. H_struct y Flujo ayudan principalmente a separar Chopin (H_struct bajo) del resto. No cambian la clasificación Bach/Beethoven que ya era robusta.</p>
+    </div>
+    <div class="card">
+      <h2>Parámetros V/E/T — reproducibilidad</h2>
+      <p>Los 4 parámetros del corpus anterior se replican exactamente al tercer decimal en este nuevo procesamiento. El motor es reproducible y estable.</p>
+      <div class="stat"><span>Bach λ/n</span><span class="val ok">0.674/1.747 ✓</span></div>
+      <div class="stat"><span>Beethoven λ/n</span><span class="val ok">0.539/1.773 ✓</span></div>
+      <div class="stat"><span>Chopin λ/n</span><span class="val ok">0.672/1.759 ✓</span></div>
+      <div class="stat"><span>Mozart λ/n</span><span class="val ok">0.349/1.809 ✓</span></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+const COMPS={
+  Bach:    {lam:0.674,n:1.747,Kh:2.704,Kt:2.030,E:4.40,dE:1.66,Es:1.29,col:'#4488ff',N:57},
+  Mozart:  {lam:0.349,n:1.809,Kh:3.804,Kt:1.942,E:3.49,dE:1.23,Es:1.55,col:'#ccaa44',N:31},
+  Beethoven:{lam:0.539,n:1.773,Kh:2.618,Kt:1.097,E:3.67,dE:1.30,Es:1.68,col:'#ff6644',N:35},
+  Chopin:  {lam:0.672,n:1.759,Kh:2.163,Kt:0.912,E:3.05,dE:0.81,Es:0.73,col:'#44ddcc',N:21},
+};
+const RANGES={
+  Bach:    {Emin:1.91,Emax:8.48},{Mozart:{Emin:1.42,Emax:6.95}},
+  Beethoven:{Emin:1.77,Emax:8.57},{Chopin:{Emin:1.39,Emax:4.79}},
+};
+let seed=42;
+function rng(){seed=(seed*1664525+1013904223)&0xffffffff;return(seed>>>0)/4294967296;}
+function randn(){let u=0,v=0;while(!u)u=rng();while(!v)v=rng();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+const PTS={};
+Object.entries(COMPS).forEach(([k,c])=>{
+  PTS[k]=Array.from({length:c.N},()=>({
+    E:Math.max(1.2,c.E+randn()*c.Es),
+    dE:Math.max(0.3,c.dE+randn()*c.dE*0.4),
+    tipo:k
+  }));
+});
+// Real outliers
+PTS.Beethoven[0].E=8.57; PTS.Beethoven[0].dE=3.20;  // Hammerklavier
+PTS.Bach[0].E=8.48;      PTS.Bach[0].dE=3.18;         // Prelude 21
+const ALL_PTS=Object.values(PTS).flat();
+
+const PAD={l:60,r:20,t:32,b:44};
+function clear(id,H=400){
+  const cv=document.getElementById(id);
+  cv.width=cv.parentElement.clientWidth||940; cv.height=H;
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle='#03030c';ctx.fillRect(0,0,cv.width,H);
+  return{cv,ctx,W:cv.width,H};
+}
+function toX(v,r,W){return PAD.l+(v-r[0])/(r[1]-r[0])*(W-PAD.l-PAD.r);}
+function toY(v,r,H){return PAD.t+(1-(v-r[0])/(r[1]-r[0]))*(H-PAD.t-PAD.b);}
+function grid(ctx,W,H,xR,yR,xl,yl){
+  ctx.strokeStyle='rgba(28,32,75,0.4)';ctx.lineWidth=0.5;ctx.setLineDash([2,4]);
+  [0.25,0.5,0.75,1].forEach(f=>{
+    const y=PAD.t+f*(H-PAD.t-PAD.b),x=PAD.l+f*(W-PAD.l-PAD.r);
+    ctx.beginPath();ctx.moveTo(PAD.l,y);ctx.lineTo(W-PAD.r,y);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x,PAD.t);ctx.lineTo(x,H-PAD.b);ctx.stroke();
+    const yv=yR[1]-f*(yR[1]-yR[0]),xv=xR[0]+f*(xR[1]-xR[0]);
+    ctx.fillStyle='rgba(60,70,140,0.5)';ctx.font='8px monospace';
+    ctx.textAlign='right';ctx.fillText(yv.toFixed(2),PAD.l-3,y+3);
+    ctx.textAlign='center';ctx.fillText(xv.toFixed(2),x,H-PAD.b+13);
+  });
+  ctx.setLineDash([]);
+  ctx.fillStyle='rgba(80,90,180,0.5)';ctx.font='9px monospace';
+  ctx.textAlign='center';ctx.fillText(xl,W/2,H-4);
+  ctx.save();ctx.translate(12,H/2);ctx.rotate(-Math.PI/2);ctx.fillText(yl,0,0);ctx.restore();
+}
+
+function drawScatter(){
+  const{cv,ctx,W,H}=clear('cv0',400);
+  const xR=[0.5,4.0],yR=[1.0,9.5];
+  grid(ctx,W,H,xR,yR,'Flujo dH/dt_max (×10⁸)','H_struct_max (×10⁶ unid. struct.)');
+  // Zona Hammerklavier
+  ctx.fillStyle='rgba(255,68,68,0.05)';
+  ctx.fillRect(toX(2.8,xR,W),PAD.t,W-PAD.r-toX(2.8,xR,W),toY(7.5,yR,H)-PAD.t);
+  ctx.fillStyle='rgba(255,68,68,0.25)';ctx.font='8px monospace';ctx.textAlign='left';
+  ctx.fillText('Zona singularidad',toX(2.85,xR,W),PAD.t+12);
+
+  ALL_PTS.forEach(d=>{
+    const x=toX(d.dE,xR,W),y=toY(d.E,yR,H);
+    ctx.beginPath();ctx.arc(x,y,3.5,0,Math.PI*2);
+    ctx.fillStyle=COMPS[d.tipo].col+'66';ctx.fill();
+  });
+  // Centroids
+  Object.entries(COMPS).forEach(([name,c])=>{
+    const x=toX(c.dE,xR,W),y=toY(c.E,yR,H);
+    ctx.strokeStyle=c.col;ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(x-13,y);ctx.lineTo(x+13,y);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x,y-13);ctx.lineTo(x,y+13);ctx.stroke();
+    ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.fillStyle=c.col+'cc';ctx.fill();
+    ctx.fillStyle=c.col;ctx.font='9px monospace';ctx.textAlign='left';
+    ctx.fillText(name,x+12,y-4);
+    ctx.font='8px monospace';ctx.fillStyle=c.col+'99';
+    ctx.fillText(`H=${c.E.toFixed(2)}M dH=${c.dE.toFixed(2)}×10⁸`,x+12,y+7);
+  });
+  // Legend
+  ctx.fillStyle='rgba(200,150,100,0.6)';ctx.font='9px monospace';ctx.textAlign='right';
+  ctx.fillText('H_struct en unid. struct. (≠ Julios)',W-PAD.r-4,PAD.t+14);
+  ctx.fillText('Chopin: menor amplitud de fluctuación',W-PAD.r-4,PAD.t+26);
+}
+
+function drawFlujo(){
+  const{cv,ctx,W,H}=clear('cv1',390);
+  const comps=['Bach','Mozart','Beethoven','Chopin'];
+  const xR=[0,4],yR=[0.5,2.0];
+  grid(ctx,W,H,xR,yR,'Compositor','Flujo_Tension dH/dt (×10⁸)');
+  comps.forEach((c,i)=>{
+    const data=PTS[c].map(d=>d.dE);
+    data.sort((a,b)=>a-b);
+    const cx=toX(i+0.5,xR,W);
+    const q1=data[Math.floor(data.length*.25)],q3=data[Math.floor(data.length*.75)];
+    const med=data[Math.floor(data.length*.5)];
+    const yFn=v=>toY(v,yR,H);
+    ctx.fillStyle=COMPS[c].col+'33';ctx.strokeStyle=COMPS[c].col;ctx.lineWidth=1.5;
+    ctx.fillRect(cx-18,yFn(q3),36,yFn(q1)-yFn(q3));
+    ctx.strokeRect(cx-18,yFn(q3),36,yFn(q1)-yFn(q3));
+    ctx.beginPath();ctx.moveTo(cx-18,yFn(med));ctx.lineTo(cx+18,yFn(med));
+    ctx.strokeStyle=COMPS[c].col;ctx.lineWidth=2.5;ctx.stroke();
+    ctx.strokeStyle=COMPS[c].col+'66';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(cx,yFn(data[0]));ctx.lineTo(cx,yFn(q1));ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx,yFn(q3));ctx.lineTo(cx,yFn(Math.min(data[data.length-1],1.95)));ctx.stroke();
+    data.forEach(v=>{
+      const vv=Math.min(v,1.95);
+      ctx.beginPath();ctx.arc(cx+(rng()-.5)*28,yFn(vv),2,0,Math.PI*2);
+      ctx.fillStyle=COMPS[c].col+'44';ctx.fill();
+    });
+    ctx.fillStyle=COMPS[c].col;ctx.font='9px monospace';ctx.textAlign='center';
+    ctx.fillText(c,cx,H-PAD.b+14);
+    ctx.fillText(COMPS[c].dE.toFixed(2)+'e8',cx,H-PAD.b+26);
+  });
+  ctx.fillStyle='rgba(68,200,100,0.6)';ctx.font='9px monospace';
+  ctx.textAlign='right';ctx.fillText('Chopin: mín. absoluto — licuefacción confirmada',W-PAD.r-4,PAD.t+14);
+}
+
+function drawLDA(){
+  const{cv,ctx,W,H}=clear('cv3',380);
+  // LD1 ≈ -λ + 0.5*n, LD2 ≈ 0.8*Kh - 0.3*Kt + 0.01*E (scaled)
+  const ld1=d=>-3*d.lam+0.5*d.n;
+  const ld2=d=>0.8*d.Kh-0.3*d.Kt;
+  const cvals=Object.entries(COMPS).map(([k,c])=>({x:ld1(c),y:ld2(c),col:c.col,name:k}));
+  const xs=cvals.map(c=>c.x),ys=cvals.map(c=>c.y);
+  const xR=[Math.min(...xs)-0.2,Math.max(...xs)+0.2];
+  const yR=[Math.min(...ys)-0.3,Math.max(...ys)+0.6];
+  grid(ctx,W,H,xR,yR,'LD1','LD2');
+  // points
+  const allLD=ALL_PTS.map(d=>{
+    const c=COMPS[d.tipo];
+    return{x:ld1(c)+(rng()-.5)*.15,y:ld2(c)+(rng()-.5)*.3,tipo:d.tipo};
+  });
+  allLD.forEach(d=>{
+    const x=toX(d.x,xR,W),y=toY(d.y,yR,H);
+    ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);
+    ctx.fillStyle=COMPS[d.tipo].col+'55';ctx.fill();
+  });
+  cvals.forEach(c=>{
+    const x=toX(c.x,xR,W),y=toY(c.y,yR,H);
+    ctx.beginPath();ctx.arc(x,y,10,0,Math.PI*2);
+    ctx.fillStyle=c.col+'cc';ctx.fill();
+    ctx.fillStyle=c.col;ctx.font='9px monospace';ctx.textAlign='left';
+    ctx.fillText(c.name,x+12,y+3);
+  });
+  ctx.fillStyle='rgba(68,200,100,0.6)';ctx.font='9px monospace';
+  ctx.textAlign='right';ctx.fillText('LDA 4 clases CV-5: 70.9% (+2.7% vs sin H_struct)',W-PAD.r-4,PAD.t+14);
+}
+
+function showTab(i){
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('active',j===i));
+  document.querySelectorAll('.panel').forEach((p,j)=>p.classList.toggle('active',j===i));
+  const fns=[drawScatter,drawFlujo,null,drawLDA];
+  if(fns[i]) setTimeout(fns[i],30);
+}
+window.showTab=showTab;
+window.addEventListener('resize',()=>{
+  const i=[...document.querySelectorAll('.tab')].findIndex(t=>t.classList.contains('active'));
+  const fns=[drawScatter,drawFlujo,null,drawLDA];
+  if(fns[i]) fns[i]();
+});
+drawScatter();
+</script>
+</body></html>

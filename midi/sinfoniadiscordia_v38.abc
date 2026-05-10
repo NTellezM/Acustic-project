@@ -1,0 +1,200 @@
+X:1
+T:Sinfonía de la Discordia v38.0 (Edición Definitiva)
+C:Piano Solo
+Q:3/8=88
+M:12/8
+L:1/8
+K:Dm
+%%MIDI program 0
+%%staves {RH LH}
+V:RH clef=treble name="RH"
+V:LH clef=bass   name="LH"
+%
+% LAMENTO: A5→G5→F5→E5 | D5→C#5→D5→E5
+% Gran pentagrama estándar — sin tercer staff.
+% Toda la información musical cabe en dos manos diseñadas correctamente.
+%
+% ===================================================================
+% INTRODUCCIÓN (cc.1-2)
+% ===================================================================
+[V:RH] !ppp! z5 a2 z5 |
+[V:LH] z12 |
+[V:RH] a4 z2 d4 z2 |
+[V:LH] z8 D,,2 z2 |
+%
+% ===================================================================
+% I. EL AISLAMIENTO (cc.3-16)
+% ===================================================================
+[V:RH] !p! {a}[DFAa]2a [DFAg]2g [DFAf]2f [DFAe]2e |
+[V:LH] !p! D,,E,,F,,G,, A,,_B,, A,,G,, F,,E,, D,,E,, |
+[V:RH] [DFAd]2d [DFA^c]2^c [DFAd]3 [DFAe]3 |
+[V:LH] D,,2^C,,2 D,,2^C,,2 D,,2E,,2 D,,2A,,,2 |
+[V:RH] [^CEGe]2f [^CEGg]2f [^CEGe]2e [^CEG^c]2e | [^CEGg]2a [^CEGa]2g [^CEGg]2f [^CEGe]2e |
+[V:LH] A,,^C,E, A,^CE A,,^C,E, A,^CE | A,,^C,E, A,^CE A,,^C,E, A,^CE |
+[V:RH] !mp! [DF_Bd']2c' [DF_B_B]2c' [DF_Bd']2e' [DF_Bf']2d' | [DF_Be']2f' [DF_Bg']2f' [DF_Be']2d' [DF_Bc']2_B |
+[V:LH] !mp! _B,,F,,_B,, D,F,_B, _B,,F,,_B,, D,F,_B, | _B,,F,,_B,, D,F,_B, _B,,F,,_B,, D,F,_B, |
+[V:RH] [^CEAe']2e' [^CEAd']2d' [^CEAe']2e' [^CEA^c']2^c' |
+[V:LH] A,,E,,A,, ^C,E,A, A,,E,,A,, ^C,E,A, |
+[V:RH] [^CEGa']12 |
+[V:LH] A,,E,,A,, ^C,E,A, A,,E,,A,, ^C,E,A, |
+[V:RH] {ag}[DFAa]2a [DFAg]2g [DFAf]2f [DFAe]2e | [DFAd]2d [DFA^c]2^c [DFAd]3 [DFAe]3 |
+[V:LH] D,E,F,G, A,_B, A,G, F,E, D,E, | D,2^C,2 D,2^C,2 D,2E,2 D,2A,,2 |
+[V:RH] {agfe}[^CEGe]2f [^CEGg]2f [^CEGe]2e [^CEG^c]2e | [^CEGg]2a [^CEGa]2g [^CEGg]2f [^CEGe]2e |
+[V:LH] A,,^C,E, A,^CE A,,^C,E, A,^CE | A,,^C,E, A,^CE A,,^C,E, A,^CE |
+[V:RH] !p! a4g2 f4e2 |
+[V:LH] !pp! [D,F,A,D]12 |
+[V:RH] d4^c2 d3e3 |
+[V:LH] [D,F,A,D]12 |
+%
+% ===================================================================
+% II. LA EXPLOSIÓN TEMÁTICA (cc.17-25)
+% ===================================================================
+[V:RH] !f! !accent![FAd]2a/g/f/e/ !accent![FAd]2a/g/f/e/ !accent![FAd]2a/g/f/e/ |
+[V:LH] D,,A,,D, F,A,D D,,A,,D, F,A,D |
+[V:RH] !accent![^C,EA^c]2d/^c/d/e/ !accent![^C,EA^c]2d/^c/d/e/ !accent![^C,EA^c]2d/^c/d/e/ |
+[V:LH] A,,,E,,A,, ^C,E,A, A,,,E,,A,, ^C,E,A, |
+[V:RH] !ff! !accent![A,DFA]2a/g/f/e/ !accent![A,DFA]2a/g/f/e/ !accent![A,DFA]2a/g/f/e/ |
+[V:LH] D,,A,,D, F,A,D D,,A,,D, F,A,D |
+[V:RH] !fff! !accent![A,A]2[G,G]2 !accent![F,F]2[E,E]2 !accent![D,D]2[^C,^C]2 |
+[V:LH] D,,A,,D, F,A,D D,,A,,D, F,A,D |
+[V:RH] !fff! !accent![B,B]2[A,A]2 !accent![^G,^G]2[F,F]2 !accent![E,E]2[D,D]2 |
+[V:LH] E,,B,,E, ^G,B,E E,,B,,E, ^G,B,E |
+[V:RH] !sfz! [D,D]2a/g/f/e/d/^c/d/e/ [A,A]2e/d/^c/d/e/f/g/a/ | [D,D]2a/g/f/e/d/^c/d/e/ [A,A]2e/d/^c/d/e/f/g/a/ |
+[V:LH] D,,F,A, DFA D,,F,A, DFA | D,,F,A, DFA D,,F,A, DFA |
+[V:RH] !f! !accent![Adfa]2d/^c/A/d/ !accent![Adfa]2d/^c/A/d/ !accent![Adfa]2d/^c/A/d/ |
+[V:LH] D,,A,,D, F,A,D D,,A,,D, F,A,D |
+[V:RH] [Adfa]2 z4 [Adfa]2 z4 |
+[V:LH] [D,,A,,D,]2 z4 [D,,A,,D,]2 z4 |
+%
+% ===================================================================
+% III. EL VÉRTIGO — MOONLIGHT WAVES (cc.26-37)
+% El lamento vive DENTRO del arpeggio, no encima de él.
+% Los peaks del run son las notas del motivo: sin tercer staff.
+% ===================================================================
+%
+% c.26: f — arranque bajo
+[V:RH] !f! [DFAd] D, F, A, D F A d A F D A, |
+[V:LH] D,,A,,D, D,,A,,D, D,,A,,D, D,,A,,D, |
+%
+% c.27: (descenso) anti-ola — RH cae desde A6
+[V:RH] "(descenso)" [dfa] a f d A F D A, F, D, A,, D,, |
+[V:LH] D,,A,,D, D,,A,,D, D,,A,,D, D,,A,,D, |
+%
+% c.28: ff — run termina A5→G5→F5 = cabeza del lamento natural en el descenso
+[V:RH] !ff! [DFA] D, F, A, D F A d f a g f |
+[V:LH] D,,A,,D, D,,A,,D, D,,A,,D, D,,A,,D, |
+%
+% c.29: ff — run termina E5→D5→C#5 = inicio de la cola
+[V:RH] [A,^CE] A,, ^C, E, A, ^C E A ^c e d ^c |
+[V:LH] A,,,E,,A,, A,,,E,,A,, A,,,E,,A,, A,,,E,,A,, |
+%
+% c.30: fff — Em + cola D5→C#5 al final
+[V:RH] !fff! [E^GB] E, ^G, B, E ^G B e ^g e d ^c |
+[V:LH] E,,B,,E, E,,B,,E, E,,B,,E, E,,B,,E, |
+%
+% c.31: fff — Fc, peak A5→G5→F5 en el descenso
+[V:RH] [FAc'] F, A, C F A c f a g f c |
+[V:LH] F,,C,F, F,,C,F, F,,C,F, F,,C,F, |
+%
+% c.32: (cola del lamento en LH) — 2 voces claras
+% RH: Moonlight ascendente a C6 | LH: D→C#→D→E en neg. con puntillo
+[V:RH] "(Moonlight)" [Ace] A, C E A c e a c' a e c |
+[V:LH] "(cola del lamento)" D,,3 ^C,,3 D,,3 E,,3 |
+%
+% c.33: fff — Am, peak E6→D6→C6 = cola en 6ta octava
+[V:RH] [Ace] A, C E A c e a c' e' d' c' |
+[V:LH] A,,,E,,A,, A,,,E,,A,, A,,,E,,A,, A,,,E,,A,, |
+%
+% c.34: fff — Dm, peak A6
+[V:RH] !fff! [dfa] D F A d f a d' f' a' f' d' |
+[V:LH] D,,A,,D, D,,A,,D, D,,A,,D, D,,A,,D, |
+%
+% c.35: REVELACIÓN — 2 manos, ejecutable, fff con Ped.
+% RH: lamento A5→G5→F5→E5 (voz superior)
+% LH: [D2,F2,A2] × 4 acordes (span < 8va)
+[V:RH] !fff! "con Ped." !accent!a3 !accent!g3 !accent!f3 !accent!e3 |
+[V:LH] !accent![D,,F,,A,,]3 !accent![D,,F,,A,,]3 !accent![D,,F,,A,,]3 !accent![D,,F,,A,,]3 |
+%
+% c.36: TRÉMOLO LISZT — RH y LH se alternan (ejecutable)
+% RH: [D5,A5,D6] en tiempos | LH: [D3,F3,A3] en contratiempos
+[V:RH] !fff! "trem. alternando" [dAd']z [dAd']z [dAd']z [dAd']z [dAd']z [dAd']z |
+[V:LH] z[D,F,A,] z[D,F,A,] z[D,F,A,] z[D,F,A,] z[D,F,A,] z[D,F,A,] |
+%
+% c.37: CRASH desde A6 hasta F3
+[V:RH] [dfad'] a' f' d' a f d A F D A, F, |
+[V:LH] D,,A,,D, D,,A,,D, D,,A,,D, D,,A,,D, |
+%
+% ===================================================================
+% IV. CLÍMAX (cc.38-40)
+% ===================================================================
+[V:RH] !fff! (2!accent![A,A]!accent![G,G] (2!accent![F,F]!accent![E,E] (2!accent![D,D]!accent![^C,^C] (2!accent![D,D]!accent![E,E] |
+[V:LH] D,,D, D,,D, D,,D, D,,D, D,,D, D,,D, |
+[V:RH] !sfz! [A,^CEA]2 z4 [A,^CEA]2 z4 |
+[V:LH] [D,,A,,D,]2 z4 [D,,A,,D,]2 z4 |
+[V:RH] !p! a2f d2A F2D A,2F, |
+[V:LH] D,,A,,D, F,A,D D,,A,,D, F,A,D |
+%
+% ===================================================================
+% V. EL ECO ANTIFONAL (cc.41-50)
+% 2 staves: pregunta RH canta / LH off-beat
+%           respuesta RH acorda / LH camina
+% ===================================================================
+% Par 1 — Cabeza (cc.41-42)
+[V:RH] !mp! a3 g3 f3 e3 |
+[V:LH] z2 [D,F,A,] z2 [D,F,A,] z2 [D,F,A,] z2 [D,F,A,] |
+[V:RH] !accent![FAd]3 z3 !accent![FAd]3 z3 |
+[V:LH] D,, F,, A,, D, F, A, D A, F, D, A,, F,, |
+% Par 2 — Cola (cc.43-44)
+[V:RH] !mf! d3 ^c3 d3 e3 |
+[V:LH] z2 [A,,^C,E,] z2 [A,,^C,E,] z2 [A,,^C,E,] z2 [A,,^C,E,] |
+[V:RH] !accent![^CEA]3 z3 !accent![^CEA]3 z3 |
+[V:LH] A,,, ^C,, E,, A,, ^C, E, A, E, ^C, A,, E,, ^C,, |
+% Par 3 — Interior (cc.45-46)
+[V:RH] !p! d3 ^c3 d3 e3 |
+[V:LH] z2 [D,F,A,] z2 [D,F,A,] z2 [D,F,A,] z2 [D,F,A,] |
+[V:RH] !accent![FAd]3 z3 !accent![Fad]3 z3 |
+[V:LH] D,, F,, A,, D, F, A, D F A d A F |
+% Par 4 — Picarda (cc.47-48)
+[V:RH] !mf! a3 g3 ^f3 e3 |
+[V:LH] z2 [A,,^C,E,] z2 [A,,^C,E,] z2 [A,,^C,E,] z2 [A,,^C,E,] |
+[V:RH] !accent![^CEA]3 z3 !accent![^CEA]3 z3 |
+[V:LH] A,,, ^C,, E,, A,, ^C, E, A, ^C e A E ^C |
+% Par 5 — Tensión (cc.49-50)
+[V:RH] !mf! a3 g3 f3 e3 |
+[V:LH] [D,F,A,]z2 [D,F,A,]z2 [D,F,A,]z2 [D,F,A,]z2 |
+[V:RH] d3 ^c3 z6 |
+[V:LH] D,, F,, A,, D, F, A, D F A d A F |
+%
+% ===================================================================
+% INTERRUPCIÓN (c.51)
+% ===================================================================
+[V:RH] !mp! d4^c2 !accent![D^FAd]6 |
+[V:LH] D,,2A,,2 D,2^F,2 A,2D2 A,2D,2 |
+%
+% ===================================================================
+% VI. EL COLAPSO FINAL (cc.52-55)
+% ===================================================================
+[V:RH] !f! !accent![D,F,A,D]2z !accent![D,F,A,D]2z !accent![D,F,A,D]2z !accent![D,F,A,D]2z |
+[V:LH] D,,2z !accent![D,F,A,]2z D,,2z !accent![D,F,A,]2z |
+[V:RH] !ff! "accel." [D,F,A,D]2E F2G [A,,^C,E,A,]2B, ^C2E |
+[V:LH] D,,A,,D, ^F,A,D A,,,E,,A,, ^C,E,A, |
+[V:RH] !fff! !accent![D,F,A,D]2 [D,,A,,D,]2 !accent![D,F,A,D]2 [D,,A,,D,]2 !accent![D,F,A,D]2 [D,,A,,D,]2 |
+[V:LH] [D,,A,,D,]2 [D,F,A,D]2 [D,,A,,D,]2 [D,F,A,D]2 [D,,A,,D,]2 [D,F,A,D]2 |
+[V:RH] !fff! [D,F,A,D]6 !fermata![D,F,A,D]6 ||
+[V:LH] [D,,A,,D,]6 [D,,A,,D,]6 ||
+%
+% ===================================================================
+% EPÍLOGO — L.H. CROISÉE (cc.56-57)
+% La mano izquierda cruza sobre la derecha.
+% RH staff Sol: notado en clave de sol (L.H. croisée)
+% LH staff Fa:  R.H. sostiene el acorde grave
+% ===================================================================
+%
+% c.56: rit. pp — L.H. cruza al agudo, R.H. al grave
+[V:RH] !pp! "rit." "L.H. (croisee)" a4g2 f4e2 |
+[V:LH] !pp! "R.H." [D,,F,,A,,]12 |
+%
+% c.57: Fine — A5 sola, ppp, fermata
+% La misma nota que abrió la pieza (c.1), la mano opuesta.
+[V:RH] !ppp! "L.H. (croisee)" z5 !fermata!a2 z5 |
+[V:LH] z12 |

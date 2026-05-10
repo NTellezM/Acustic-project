@@ -1,0 +1,81 @@
+{
+  "nombre": "VET-3",
+  "strings": [
+    {
+      "note": "C3",
+      "freq": 130.81,
+      "midi": 48,
+      "material": "Cuerda gut/synth\u00e8se"
+    },
+    {
+      "note": "G3",
+      "freq": 196.0,
+      "midi": 55,
+      "material": "Cuerda perlon"
+    },
+    {
+      "note": "D4",
+      "freq": 293.66,
+      "midi": 62,
+      "material": "Cuerda perlon"
+    },
+    {
+      "note": "A4",
+      "freq": 440.0,
+      "midi": 69,
+      "material": "Acero + cobre"
+    }
+  ],
+  "body": {
+    "L": 380.0,
+    "upper_bout": 165.0,
+    "taille": 112.0,
+    "lower_bout": 210.0,
+    "depth": 42.0,
+    "arching_treble": 16.0,
+    "arching_bass": 12.0,
+    "rib_thickness": 2.0,
+    "top_thickness": 2.8,
+    "back_thickness": 3.2
+  },
+  "L_string": 355.0,
+  "vet": {
+    "\u03bb": 0.325,
+    "n": 1.725,
+    "Kt": 1.58,
+    "Kh": 2.45
+  },
+  "comparison": {
+    "Viol\u00edn": {
+      "\u03bb": 0.36,
+      "n": 1.73,
+      "Kt": 1.7,
+      "Kh": 2.1
+    },
+    "Viola": {
+      "\u03bb": 0.345,
+      "n": 1.735,
+      "Kt": 1.75,
+      "Kh": 2.15
+    },
+    "Violonc.": {
+      "\u03bb": 0.31,
+      "n": 1.74,
+      "Kt": 1.9,
+      "Kh": 2.2
+    },
+    "VET-1": {
+      "\u03bb": 0.35,
+      "n": 1.72,
+      "Kt": 1.5,
+      "Kh": 2.0
+    },
+    "VET-2": {
+      "\u03bb": 0.33,
+      "n": 1.73,
+      "Kt": 1.55,
+      "Kh": 2.2
+    }
+  },
+  "attractor_hz": 440.0
+}
